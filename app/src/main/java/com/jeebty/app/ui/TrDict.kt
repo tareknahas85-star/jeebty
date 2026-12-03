@@ -84,6 +84,9 @@ object TrDict {
     )
 
     val parts: Map<String, String> = mapOf(
+        "هالشهر" to "this month", "تجاوزت الدخل بـ" to "Over income by", "قرب يخلص" to "Almost out", " من " to " of ",
+        "طلعات" to "Outings", "توفير" to "Savings", "كل الفترة" to "all time", "آخر 3 شهور" to "last 3 months", "آخر 6 شهور" to "last 6 months", "آخر سنة" to "last year",
+        "وزّع" to "Allocate", "فيك" to "You can",
         "حذف ظرف" to "Delete envelope", "اضغط مطوّلاً على ظرف لحذفه" to "Long-press an envelope to delete it",
         "رح ينحذف الظرف وكل حركاته (مصاريف وتوزيعات). ما في رجعة." to "The envelope and all its activity will be deleted. This can't be undone.",
         "المصدر:" to "Source:", "ليرة جديدة" to "new lira", "الأسعار استرشادية" to "rates are indicative",
