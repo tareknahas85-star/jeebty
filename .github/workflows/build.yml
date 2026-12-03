@@ -1,0 +1,44 @@
+name: Build check
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v5
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.14.3'
+
+      # The two key files are not in the repo on purpose (see .gitignore).
+      # For this build check we use the empty example files, so the app compiles
+      # but receipt scanning and the backup rate source stay off.
+      - name: Create placeholder key files
+        run: |
+          D=app/src/main/java/com/jeebty/app/data
+          cp $D/AiConfig.kt.example $D/AiConfig.kt
+          cp $D/FxConfig.kt.example $D/FxConfig.kt
+
+      - name: Build Debug APK
+        run: gradle assembleDebug --no-daemon --stacktrace
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: jeebty-debug-nokeys
+          path: app/build/outputs/apk/debug/app-debug.apk
+          retention-days: 14
