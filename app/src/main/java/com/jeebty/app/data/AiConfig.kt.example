@@ -1,0 +1,11 @@
+package com.jeebty.app.data
+
+/**
+ * مفتاح Gemini (Google AI Studio، مجاني بلا بطاقة). الحصة المجانية مشتركة بين كل المستخدمين،
+ * فبنحط حد يومي لكل جهاز. إذا خلصت الحصة بيرجع التطبيق للقراءة المحلية (أرقام بس).
+ */
+object AiConfig {
+    const val GEMINI_KEY = "PUT_YOUR_GEMINI_KEY_HERE"
+    const val GEMINI_MODEL = "gemini-3.5-flash-lite"
+    const val GEMINI_DAILY_LIMIT = 15
+}

@@ -1,0 +1,12 @@
+package com.jeebty.app.data
+
+/**
+ * مفتاح sp-today API (الخطة المجانية: 100 طلب بالشهر مشتركة).
+ * المفتاح بلا رصيد فمسموح يتحط بالمستودع. sp-today احتياطي بس، وsypnow هو الأساسي.
+ */
+object FxConfig {
+    const val SPTODAY_KEY = "PUT_YOUR_SPTODAY_KEY_HERE"
+    const val SPTODAY_URL = "https://api-v2.sp-today.com/api/v1/currency/usd?city=damascus"
+    /** أقل فاصل بين طلبين لـ sp-today (ساعات) لحماية الحصة الشهرية. */
+    const val SPTODAY_MIN_INTERVAL_HOURS = 6L
+}

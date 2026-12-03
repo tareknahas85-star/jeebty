@@ -1,0 +1,17 @@
+# build outputs & local
+.gradle/
+build/
+*.apk
+local.properties
+.idea/
+*.iml
+# local-only files
+tools/
+dist/
+archive/
+reference/
+*.bak*
+*.log
+# secret keys (copy the .example files and fill your own)
+app/src/main/java/com/jeebty/app/data/AiConfig.kt
+app/src/main/java/com/jeebty/app/data/FxConfig.kt
