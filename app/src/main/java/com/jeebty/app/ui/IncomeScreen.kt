@@ -1,6 +1,7 @@
 package com.jeebty.app.ui
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -26,8 +27,16 @@ import com.jeebty.app.viewmodel.ModalKind
 fun IncomeScreen(
     state: JeebtyUiState,
     onOpenModal: (ModalKind) -> Unit,
-    onToggleRule: (String, Boolean) -> Unit
+    onToggleRule: (String, Boolean) -> Unit,
+    onEditTx: (String, String, String, String) -> Unit = { _, _, _, _ -> },
+    onDeleteTx: (String) -> Unit = {}
 ) {
+    var editTx by remember { mutableStateOf<com.jeebty.app.data.TransactionEntity?>(null) }
+    editTx?.let { t ->
+        TxEditDialog(t, onDismiss = { editTx = null },
+            onSave = { id, a, n, d -> onEditTx(id, a, n, d); editTx = null },
+            onDelete = { id -> onDeleteTx(id); editTx = null })
+    }
     val p = LocalJeebtyPalette.current
     val month = LedgerUtils.currentMonthKey()
     val totalIncome = remember(state.transactions, month) { LedgerUtils.monthSummary(state.transactions, month).income }
@@ -97,7 +106,7 @@ fun IncomeScreen(
                     Column {
                         sources.forEachIndexed { idx, tx ->
                             Row(
-                                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 13.dp),
+                                modifier = Modifier.fillMaxWidth().clickable { editTx = tx }.padding(horizontal = 16.dp, vertical = 13.dp),
                                 horizontalArrangement = Arrangement.SpaceBetween,
                                 verticalAlignment = Alignment.CenterVertically
                             ) {

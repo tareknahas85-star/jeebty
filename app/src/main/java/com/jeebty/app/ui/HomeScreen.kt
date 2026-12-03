@@ -40,8 +40,17 @@ fun HomeScreen(
     onOpenModal: (ModalKind) -> Unit,
     onNavigate: (String) -> Unit,
     onOpenFxModal: () -> Unit,
-    onDeleteEnvelopes: (List<String>) -> Unit = {}
+    onDeleteEnvelopes: (List<String>) -> Unit = {},
+    onEditTx: (String, String, String, String) -> Unit = { _, _, _, _ -> },
+    onDeleteTx: (String) -> Unit = {}
 ) {
+    var editTx by remember { mutableStateOf<com.jeebty.app.data.TransactionEntity?>(null) }
+    var showAllTx by remember { mutableStateOf(false) }
+    editTx?.let { t ->
+        TxEditDialog(t, onDismiss = { editTx = null },
+            onSave = { id, a, n, d -> onEditTx(id, a, n, d); editTx = null },
+            onDelete = { id -> onDeleteTx(id); editTx = null })
+    }
     val p = LocalJeebtyPalette.current
     val ctx = LocalContext.current
     var deleteTarget by remember { mutableStateOf<List<com.jeebty.app.data.EnvelopeEntity>?>(null) }
@@ -74,8 +83,8 @@ fun HomeScreen(
     val recentTxs = remember(state.transactions, month) {
         state.transactions
             .filter { !it.deleted && it.date.startsWith(month) && (it.kind == "expense" || it.kind == "income" || it.kind == "exchange") }
-            .take(5)
     }
+    val shownTxs = if (showAllTx) recentTxs.take(40) else recentTxs.take(5)
 
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
@@ -478,11 +487,12 @@ fun HomeScreen(
                         border = BorderStroke(1.dp, p.border)
                     ) {
                         Column {
-                            recentTxs.forEachIndexed { idx, tx ->
+                            shownTxs.forEachIndexed { idx, tx ->
                                 val title = if (tx.kind == "exchange") "تصريف" + (if (tx.note.isNotBlank()) " · ${tx.note}" else "") else tx.note.ifBlank { state.envelopes.firstOrNull { it.id == tx.envelopeId }?.name ?: "" }
                                 Row(
                                     modifier = Modifier
                                         .fillMaxWidth()
+                                        .clickable { editTx = tx }
                                         .padding(horizontal = 16.dp, vertical = 12.dp),
                                     horizontalArrangement = Arrangement.SpaceBetween,
                                     verticalAlignment = Alignment.CenterVertically
@@ -506,7 +516,13 @@ fun HomeScreen(
                                         )
                                     }
                                 }
-                                if (idx < recentTxs.lastIndex) Divider(color = p.border)
+                                if (idx < shownTxs.lastIndex) Divider(color = p.border)
+                            }
+                            if (recentTxs.size > 5) {
+                                Divider(color = p.border)
+                                TextButton(onClick = { showAllTx = !showAllTx }, modifier = Modifier.fillMaxWidth()) {
+                                    Text(if (showAllTx) "عرض أقل" else "عرض كل حركات الشهر", fontFamily = IbmPlexFont, color = p.primary)
+                                }
                             }
                         }
                     }

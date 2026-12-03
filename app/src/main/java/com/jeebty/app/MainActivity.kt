@@ -196,11 +196,13 @@ private fun JeebtyRoot(
                             onOpenModal = { vm.openModal(it) },
                             onNavigate = { navigateTo(it) },
                             onOpenFxModal = vm::openFxModal,
-                            onDeleteEnvelopes = vm::deleteEnvelopes
+                            onDeleteEnvelopes = vm::deleteEnvelopes,
+                            onEditTx = vm::editTransaction,
+                            onDeleteTx = vm::deleteTransaction
                         )
                     }
                     composable("income") {
-                        IncomeScreen(state = state, onOpenModal = { vm.openModal(it) }, onToggleRule = vm::toggleRule)
+                        IncomeScreen(state = state, onOpenModal = { vm.openModal(it) }, onToggleRule = vm::toggleRule, onEditTx = vm::editTransaction, onDeleteTx = vm::deleteTransaction)
                     }
                     composable("report") {
                         ReportScreen(state = state, onSelectMonth = vm::setReportMonth, onExportExcel = vm::exportExcel)

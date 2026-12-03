@@ -3,6 +3,22 @@ package com.jeebty.app.ui
 /** قاموس العربي → الإنكليزي. exact: النص كامل، parts: استبدال جزئي (للنصوص اللي فيها أرقام/أسماء). */
 object TrDict {
     val exact: Map<String, String> = mapOf(
+        "حذف الحركة؟" to "Delete this transaction?",
+        "رح تنحذف هالحركة وبيتغيّر رصيد الظرف. ما في رجعة." to "This transaction will be deleted and the envelope balance will change. This can't be undone.",
+        "تعديل الدخل" to "Edit income",
+        "تعديل المصروف" to "Edit expense",
+        "حذف التصريف" to "Delete exchange",
+        "مصدر الدخل" to "Income source",
+        "التاريخ (YYYY-MM-DD)" to "Date (YYYY-MM-DD)",
+        "المبلغ (دولار)" to "Amount (USD)",
+        "المبلغ (ليرة)" to "Amount (SYP)",
+        "التصريف ما بينعدّل. إذا غلطت احذفو وسجّلو من جديد." to "Exchanges can't be edited. If it's wrong, delete it and record it again.",
+        "عرض أقل" to "Show less",
+        "عرض كل حركات الشهر" to "Show all this month's transactions",
+        "التاريخ لازم يكون بهالشكل 2026-12-31" to "Date must look like 2026-12-31",
+        "انحفظ التعديل" to "Changes saved",
+        "انحذفت الحركة" to "Transaction deleted",
+
         "الرئيسية" to "Home", "سجّل كم دولار صرّفت وكم ليرة استلمت بسعرك الفعلي" to "Log the dollars you exchanged and the lira you received at your actual rate", "سعر الصرف" to "Exchange rate", "سعر السوق · دمشق" to "Market rate · Damascus", "الرسمي" to "Official", "المصدر" to "Source", "اللغة" to "Language", "التحديث" to "Updates", "عن التطبيق" to "About", "معلوماتي" to "About me", "التطبيق" to "App", "الإصدار" to "Version", "الكود المفتوح" to "Open source", "المطوّر" to "Developer", "البريد" to "Email", "نسخة جديدة متوفرة" to "New version available", "الدخل" to "Income", "الديون" to "Debts", "التقرير" to "Report",
         "الإعدادات" to "Settings", "إعدادات" to "Settings", "الظروف" to "Envelopes", "الكل" to "All",
         "شهر" to "Month", "سنة" to "Year", "مخصص" to "Custom", "من" to "From", "إلى" to "To",

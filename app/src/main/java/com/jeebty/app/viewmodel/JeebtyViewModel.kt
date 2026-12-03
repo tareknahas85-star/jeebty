@@ -367,6 +367,29 @@ class JeebtyViewModel(application: Application) : AndroidViewModel(application) 
             closeModal()
         }
     }
+    fun editTransaction(id: String, amountStr: String, note: String, date: String) {
+        val amount = amountStr.trim().replace(",", ".").toDoubleOrNull()
+        if (amount == null || amount <= 0.0) { showToast("اكتب مبلغ أكبر من صفر", true); return }
+        val okDate = try { java.time.LocalDate.parse(date.trim()); true } catch (_: Exception) { false }
+        if (!okDate) { showToast("التاريخ لازم يكون بهالشكل 2026-12-31", true); return }
+        viewModelScope.launch {
+            val tx = dao.getTransactionsOnce().firstOrNull { it.id == id } ?: return@launch
+            if (tx.kind == "income" && note.isBlank()) { showToast("اكتب اسم مصدر الدخل", true); return@launch }
+            dao.upsertTransaction(tx.copy(amount = amount, note = note.trim(), date = date.trim(), updatedAt = Instant.now().toString()))
+            showToast("انحفظ التعديل")
+            syncNow(silent = true)
+        }
+    }
+
+    fun deleteTransaction(id: String) {
+        viewModelScope.launch {
+            val tx = dao.getTransactionsOnce().firstOrNull { it.id == id } ?: return@launch
+            dao.upsertTransaction(tx.copy(deleted = true, updatedAt = Instant.now().toString()))
+            showToast("انحذفت الحركة")
+            syncNow(silent = true)
+        }
+    }
+
     fun toggleRule(ruleId: String, enabled: Boolean) {
         viewModelScope.launch {
             val rule = uiState.value.rules.firstOrNull { it.id == ruleId } ?: return@launch
