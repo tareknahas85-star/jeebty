@@ -24,10 +24,39 @@ object LedgerUtils {
         return "${formatNum(amount)}${if (currency == "USD") "$" else " ل.س"}"
     }
 
+    fun formatCompactMoney(amount: Double, currency: String = "USD"): String {
+        val a = kotlin.math.abs(amount)
+        val sign = if (amount < -0.005) "-" else ""
+        if (a >= 1_000_000) return "$sign${formatNum(a / 1_000_000)}M${if (currency == "USD") "$" else ""}"
+        if (a >= 10_000 && currency == "SYP") return "$sign${formatNum(a / 1_000)}K"
+        return formatMoney(amount, currency)
+    }
+
     fun toUsd(amount: Double, currency: String, fx: Double): Double {
         if (currency == "USD") return amount
         if (fx <= 0.0 || fx.isNaN()) return 0.0   // ما في سعر صرف لهالعملية: ما منحوّلها بشكل غلط
         return amount / fx
+    }
+
+    /** تحويل المبلغ للّيرة السورية باستخدام سعر الصرف المسجّل للعملية أولاً، ثم السعر الاحتياطي. */
+    fun toSyp(amount: Double, currency: String, fx: Double, fallbackFx: Double = 0.0): Double {
+        if (currency == "SYP") return amount
+        val rate = if (fx > 1.0 && !fx.isNaN()) fx else fallbackFx
+        return if (rate > 0.0 && !rate.isNaN()) amount * rate else 0.0
+    }
+
+    fun toDisplayCurrency(
+        amount: Double,
+        currency: String,
+        fx: Double,
+        displayCurrency: String,
+        fallbackFx: Double = 0.0
+    ): Double {
+        if (displayCurrency == "USD") {
+            val rate = if (fx > 0.0 && !fx.isNaN()) fx else fallbackFx
+            return toUsd(amount, currency, rate)
+        }
+        return toSyp(amount, currency, fx, fallbackFx)
     }
 
     fun currentMonthKey(cal: Calendar = Calendar.getInstance()): String {
@@ -87,13 +116,22 @@ object LedgerUtils {
     data class MonthSummary(val income: Double, val expense: Double)
 
     fun monthSummary(txs: List<TransactionEntity>, month: String, fallbackFx: Double = 0.0): MonthSummary {
+        return monthSummaryInCurrency(txs, month, "USD", fallbackFx)
+    }
+
+    fun monthSummaryInCurrency(
+        txs: List<TransactionEntity>,
+        month: String,
+        displayCurrency: String,
+        fallbackFx: Double = 0.0
+    ): MonthSummary {
         var inc = 0.0
         var exp = 0.0
         for (t in txs) {
             if (t.deleted || !t.date.startsWith(month)) continue
-            val usd = toUsd(t.amount, t.currency, if (t.fx > 0.0) t.fx else fallbackFx)
-            if (t.kind == "income") inc += usd
-            else if (t.kind == "expense") exp += usd
+            val converted = toDisplayCurrency(t.amount, t.currency, t.fx, displayCurrency, fallbackFx)
+            if (t.kind == "income") inc += converted
+            else if (t.kind == "expense") exp += converted
         }
         return MonthSummary(inc, exp)
     }

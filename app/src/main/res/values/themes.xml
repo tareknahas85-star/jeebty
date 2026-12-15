@@ -1,8 +1,8 @@
 <resources>
     <style name="Theme.Jeebty" parent="Theme.MaterialComponents.DayNight.NoActionBar">
-        <item name="colorPrimary">#034139</item>
-        <item name="colorOnPrimary">#F8F6F1</item>
-        <item name="android:statusBarColor">#F8F6F1</item>
-        <item name="android:windowLightStatusBar">true</item>
+        <item name="colorPrimary">#F15A24</item>
+        <item name="colorOnPrimary">#FFFFFF</item>
+        <item name="android:statusBarColor">#0B192C</item>
+        <item name="android:windowLightStatusBar">false</item>
     </style>
 </resources>

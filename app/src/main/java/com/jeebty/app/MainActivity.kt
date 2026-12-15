@@ -41,6 +41,7 @@ import com.jeebty.app.theme.IbmPlexFont
 import com.jeebty.app.theme.JeebtyTheme
 import com.jeebty.app.theme.LocalJeebtyPalette
 import com.jeebty.app.ui.*
+import com.jeebty.app.viewmodel.ExpenseSuggestion
 import com.jeebty.app.viewmodel.JeebtyUiState
 import com.jeebty.app.viewmodel.JeebtyViewModel
 import com.jeebty.app.viewmodel.LedgerUtils
@@ -60,7 +61,7 @@ class MainActivity : ComponentActivity() {
                     intent?.getStringExtra("voice_text")?.let { vm.handleVoiceText(it) }
                 }
             }
-            val isDark = state.prefs.theme == "dark"
+            val isDark = state.prefs.theme != "light"
 
             CompositionLocalProvider(LocalLayoutDirection provides (if (com.jeebty.app.ui.Tr.isEn) LayoutDirection.Ltr else LayoutDirection.Rtl)) {
                 JeebtyTheme(darkTheme = isDark) {
@@ -68,7 +69,7 @@ class MainActivity : ComponentActivity() {
                     val view = LocalView.current
                     SideEffect {
                         window.statusBarColor = palette.background.toArgb()
-                        window.navigationBarColor = palette.background.toArgb()
+                        window.navigationBarColor = palette.card.toArgb()
                         val ctrl = WindowCompat.getInsetsController(window, view)
                         ctrl.isAppearanceLightStatusBars = !isDark
                         ctrl.isAppearanceLightNavigationBars = !isDark
@@ -91,6 +92,7 @@ private fun JeebtyRoot(
     val backStack by navController.currentBackStackEntryAsState()
     val route = backStack?.destination?.route ?: "home"
     var pendingPhotoFile by remember { mutableStateOf<File?>(null) }
+    var showQuickAdd by remember { mutableStateOf(false) }
 
     val imagePicker = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
         uri?.let { vm.queueReceiptFromUri(it) }
@@ -126,18 +128,6 @@ private fun JeebtyRoot(
         else -> "الرئيسية" to currentMonthAr
     }
 
-    val showComposer = route in listOf("home", "income", "debts")
-    val primaryActionKind = when (route) {
-        "income" -> ModalKind.INCOME
-        "debts" -> ModalKind.DEBT
-        else -> ModalKind.EXPENSE
-    }
-    val primaryActionLabel = when (route) {
-        "income" -> "دخل جديد"
-        "debts" -> "دين جديد"
-        else -> "مصروف"
-    }
-
     fun navigateTo(target: String) {
         navController.navigate(target) {
             popUpTo("home") { saveState = true }
@@ -146,20 +136,20 @@ private fun JeebtyRoot(
         }
     }
 
+    fun triggerMic() {
+        val hasPerm = ContextCompat.checkSelfPermission(ctx, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
+        if (hasPerm) vm.toggleVoiceRecording() else audioPermLauncher.launch(Manifest.permission.RECORD_AUDIO)
+    }
+
     Box(modifier = Modifier.fillMaxSize().background(p.background)) {
         Scaffold(
             containerColor = p.background,
             bottomBar = {
                 JeebtyBottomDock(
                     currentRoute = route,
-                    showComposer = showComposer,
-                    primaryLabel = primaryActionLabel,
                     isRecording = state.isRecording,
-                    onPrimaryClick = { vm.openModal(primaryActionKind) },
-                    onScanClick = { navigateTo("scan") },
-                    onMicClick = {
-                        val hasPerm = ContextCompat.checkSelfPermission(ctx, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
-                        if (hasPerm) vm.toggleVoiceRecording() else audioPermLauncher.launch(Manifest.permission.RECORD_AUDIO)
+                    onFabClick = {
+                        if (state.isRecording) triggerMic() else showQuickAdd = true
                     },
                     onNavigate = { navigateTo(it) }
                 )
@@ -169,7 +159,15 @@ private fun JeebtyRoot(
                 JeebtyHeader(
                     title = title,
                     subtitle = subtitle,
-                    onBrandClick = { navigateTo("home") }
+                    isHome = route == "home",
+                    fxMarket = state.prefs.fxMarket,
+                    fxLoading = state.fxLoading,
+                    displayCurrency = state.displayCurrency,
+                    isSettings = route == "settings",
+                    onBrandClick = { navigateTo("home") },
+                    onFxClick = vm::openFxModal,
+                    onCurrencyChange = vm::toggleDisplayCurrency,
+                    onSettingsClick = { navigateTo(if (route == "settings") "home" else "settings") }
                 )
                 if (!state.online) {
                     Surface(
@@ -194,6 +192,12 @@ private fun JeebtyRoot(
                             state = state,
                             onCurrencyChange = vm::toggleDisplayCurrency,
                             onOpenModal = { vm.openModal(it) },
+                            onAddExpenseForEnvelope = { envName ->
+                                vm.openModal(
+                                    ModalKind.EXPENSE,
+                                    suggestion = ExpenseSuggestion(envelope = envName, currency = state.displayCurrency)
+                                )
+                            },
                             onNavigate = { navigateTo(it) },
                             onOpenFxModal = vm::openFxModal,
                             onDeleteEnvelopes = vm::deleteEnvelopes,
@@ -205,10 +209,15 @@ private fun JeebtyRoot(
                         IncomeScreen(state = state, onOpenModal = { vm.openModal(it) }, onToggleRule = vm::toggleRule, onEditTx = vm::editTransaction, onDeleteTx = vm::deleteTransaction)
                     }
                     composable("report") {
-                        ReportScreen(state = state, onSelectMonth = vm::setReportMonth, onExportExcel = vm::exportExcel)
+                        ReportScreen(state = state, onCurrencyChange = vm::toggleDisplayCurrency, onSelectMonth = vm::setReportMonth, onExportExcel = vm::exportExcel)
                     }
                     composable("debts") {
-                        DebtsScreen(state = state, onMarkPaid = vm::markDebtPaid)
+                        DebtsScreen(
+                            state = state,
+                            onMarkPaid = vm::markDebtPaid,
+                            onEditDebt = vm::editDebt,
+                            onDeleteDebt = vm::deleteDebt
+                        )
                     }
                     composable("settings") {
                         SettingsScreen(
@@ -294,6 +303,15 @@ private fun JeebtyRoot(
             }
         }
 
+        if (showQuickAdd) {
+            QuickAddSheet(
+                currentRoute = route,
+                onDismiss = { showQuickAdd = false },
+                onOpenModal = { vm.openModal(it) },
+                onScanClick = { navigateTo("scan") },
+                onMicClick = { triggerMic() }
+            )
+        }
         state.activeModal?.let { kind ->
             TransactionModal(kind = kind, state = state, onDismiss = vm::closeModal, onSave = vm::saveTransactionModal)
         }

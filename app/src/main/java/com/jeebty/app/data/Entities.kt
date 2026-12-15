@@ -98,7 +98,7 @@ data class SharedMemberEntity(
 @Entity(tableName = "user_prefs")
 data class UserPrefsEntity(
     @PrimaryKey val id: Int = 1,
-    val theme: String = "light",
+    val theme: String = "dark",
     val sharedEnabled: Boolean = false,
     val rateAlerts: Boolean = true,
     val alertThreshold: Double = 2.0,
@@ -158,6 +158,12 @@ interface JeebtyDao {
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsertDebts(items: List<DebtEntity>)
+
+    @Query("DELETE FROM debts WHERE id = :id")
+    suspend fun deleteDebt(id: String)
+
+    @Query("DELETE FROM debts WHERE id IN (:ids)")
+    suspend fun deleteDebts(ids: List<String>)
 
     @Query("SELECT * FROM rules ORDER BY day ASC")
     fun observeRules(): Flow<List<RuleEntity>>

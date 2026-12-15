@@ -15,11 +15,13 @@ object SyncEngine {
         val env = mutableListOf<EnvelopeEntity>(); val tx = mutableListOf<TransactionEntity>()
         val debts = mutableListOf<DebtEntity>(); val rules = mutableListOf<RuleEntity>()
         val delEnv = mutableListOf<String>()
+        val delDebts = mutableListOf<String>()
         for (r in remote) {
             val mine = localMap[r.kind + ":" + r.id]
             if (mine != null && mine.updatedAt >= r.updatedAt) continue
             val d = r.data
             if (r.kind == "envelope" && r.deleted) { delEnv += r.id; continue }
+            if (r.kind == "debt" && r.deleted) { delDebts += r.id; continue }
             try {
                 when (r.kind) {
                     "envelope" -> env += EnvelopeEntity(r.id, d.getString("name"), d.optString("kind", "variable"), d.optDouble("budget", 0.0), r.updatedAt, d.optString("currency", "USD"))
@@ -35,6 +37,7 @@ object SyncEngine {
             } catch (_: Exception) { }
         }
         if (delEnv.isNotEmpty()) dao.deleteEnvelopes(delEnv)
+        if (delDebts.isNotEmpty()) dao.deleteDebts(delDebts)
         if (env.isNotEmpty()) dao.upsertEnvelopes(env)
         if (tx.isNotEmpty()) dao.upsertTransactions(tx)
         if (debts.isNotEmpty()) dao.upsertDebts(debts)
@@ -49,6 +52,13 @@ object SyncEngine {
         val set = (p.getStringSet("env", emptySet()) ?: emptySet()).toMutableSet()
         ids.forEach { set.add("$it|$nowIso") }
         p.edit().putStringSet("env", set).apply()
+    }
+
+    fun addDebtTombstones(ctx: Context, ids: List<String>, nowIso: String) {
+        val p = tombPrefs(ctx)
+        val set = (p.getStringSet("debt", emptySet()) ?: emptySet()).toMutableSet()
+        ids.forEach { set.add("$it|$nowIso") }
+        p.edit().putStringSet("debt", set).apply()
     }
 
     /** يسحب الظرف المشترك وأعضاءه ومصاريفه من السيرفر ويخزّنها محلياً */
@@ -75,6 +85,10 @@ object SyncEngine {
         (tombPrefs(ctx).getStringSet("env", emptySet()) ?: emptySet()).forEach {
             val (id, ts) = it.split("|", limit = 2).let { x -> x[0] to x.getOrElse(1) { "" } }
             out += SupabaseClient.Rec("envelope", id, JSONObject(), ts, true)
+        }
+        (tombPrefs(ctx).getStringSet("debt", emptySet()) ?: emptySet()).forEach {
+            val (id, ts) = it.split("|", limit = 2).let { x -> x[0] to x.getOrElse(1) { "" } }
+            out += SupabaseClient.Rec("debt", id, JSONObject(), ts, true)
         }
         dao.getEnvelopesOnce().forEach {
             out += SupabaseClient.Rec("envelope", it.id, JSONObject().put("name", it.name).put("kind", it.kind).put("budget", it.budget).put("currency", it.currency), it.updatedAt, false)

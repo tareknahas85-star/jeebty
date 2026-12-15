@@ -128,7 +128,7 @@ fun SettingsScreen(
                             Icon(JibtiIcons.Moon, contentDescription = null, tint = p.goldStrong, modifier = Modifier.size(19.dp))
                             Text("الوضع الغامق", fontFamily = IbmPlexFont, fontSize = 14.sp, color = p.foreground)
                         }
-                        JeebtySwitch(checked = state.prefs.theme == "dark", onCheckedChange = onToggleDarkMode)
+                        JeebtySwitch(checked = state.prefs.theme != "light", onCheckedChange = onToggleDarkMode)
                     }
                     Divider(color = p.border)
                     Row(

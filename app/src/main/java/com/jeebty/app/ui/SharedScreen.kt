@@ -52,9 +52,12 @@ fun SharedScreen(
         if (shared == null) emptyList()
         else state.transactions.filter { !it.deleted && it.sharedId == shared.id && it.date.startsWith(month) }
     }
-    val spentSum = remember(sharedExpenses) {
-        sharedExpenses.sumOf { LedgerUtils.toUsd(it.amount, it.currency, it.fx) }
+    val curr = state.displayCurrency
+    val fallbackFx = state.prefs.fxMarket ?: 0.0
+    val spentSum = remember(sharedExpenses, curr, fallbackFx) {
+        sharedExpenses.sumOf { LedgerUtils.toDisplayCurrency(it.amount, it.currency, it.fx, curr, fallbackFx) }
     }
+    val budgetDisplay = if (curr == "USD") shared?.budget ?: 0.0 else (shared?.budget ?: 0.0) * fallbackFx
 
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
@@ -118,9 +121,15 @@ fun SharedScreen(
                     HeroCard {
                         Text("${shared.name} · الباقي", fontFamily = IbmPlexFont, fontSize = 13.sp, color = p.heroForeground.copy(alpha = 0.8f))
                         CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
-                            Text(LedgerUtils.formatMoney(shared.budget - spentSum), fontFamily = BeirutiFont, fontWeight = FontWeight.ExtraBold, fontSize = 44.sp, color = p.heroForeground)
+                            Text(
+                                LedgerUtils.formatMoney(budgetDisplay - spentSum, curr),
+                                fontFamily = BeirutiFont,
+                                fontWeight = FontWeight.ExtraBold,
+                                fontSize = if (curr == "SYP") 36.sp else 44.sp,
+                                color = p.heroForeground
+                            )
                         }
-                        Text("الميزانية ${LedgerUtils.formatMoney(shared.budget)}", fontFamily = IbmPlexFont, fontSize = 13.sp, color = p.heroForeground.copy(alpha = 0.78f))
+                        Text("الميزانية ${LedgerUtils.formatMoney(budgetDisplay, curr)}", fontFamily = IbmPlexFont, fontSize = 13.sp, color = p.heroForeground.copy(alpha = 0.78f))
                     }
                 }
 

@@ -62,13 +62,14 @@ fun SignInAccountModal(
 
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         Box(
-            modifier = Modifier.fillMaxSize().background(p.foreground.copy(alpha = 0.45f)),
+            modifier = Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.55f)),
             contentAlignment = Alignment.BottomCenter
         ) {
             Surface(
                 modifier = Modifier.fillMaxWidth().widthIn(max = 520.dp),
                 shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp),
-                color = p.card
+                color = p.card,
+                border = BorderStroke(1.dp, p.border)
             ) {
                 Column(
                     modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 16.dp).imePadding(),
@@ -127,13 +128,14 @@ fun FxRateModal(
 
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         Box(
-            modifier = Modifier.fillMaxSize().background(p.foreground.copy(alpha = 0.45f)),
+            modifier = Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.55f)),
             contentAlignment = Alignment.BottomCenter
         ) {
             Surface(
                 modifier = Modifier.fillMaxWidth().widthIn(max = 520.dp),
                 shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp),
-                color = p.card
+                color = p.card,
+                border = BorderStroke(1.dp, p.border)
             ) {
                 Column(
                     modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 16.dp).imePadding(),
@@ -186,13 +188,14 @@ fun ScanSourceDialog(
     val p = LocalJeebtyPalette.current
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         Box(
-            modifier = Modifier.fillMaxSize().background(p.foreground.copy(alpha = 0.45f)),
+            modifier = Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.55f)),
             contentAlignment = Alignment.BottomCenter
         ) {
             Surface(
                 modifier = Modifier.fillMaxWidth().widthIn(max = 520.dp),
                 shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp),
-                color = p.card
+                color = p.card,
+                border = BorderStroke(1.dp, p.border)
             ) {
                 Column(
                     modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 18.dp),

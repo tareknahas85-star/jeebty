@@ -18,7 +18,7 @@ import com.jeebty.app.theme.LocalJeebtyPalette
 fun TxEditDialog(
     tx: TransactionEntity,
     onDismiss: () -> Unit,
-    onSave: (id: String, amount: String, note: String, date: String) -> Unit,
+    onSave: (id: String, amount: String, note: String, date: String, fx: String) -> Unit,
     onDelete: (id: String) -> Unit
 ) {
     val p = LocalJeebtyPalette.current
@@ -26,29 +26,34 @@ fun TxEditDialog(
     var amount by remember(tx.id) { mutableStateOf(com.jeebty.app.viewmodel.LedgerUtils.formatNum(tx.amount).replace(",", "")) }
     var note by remember(tx.id) { mutableStateOf(tx.note) }
     var date by remember(tx.id) { mutableStateOf(tx.date) }
+    var fxStr by remember(tx.id) {
+        mutableStateOf(if (tx.fx > 1.0) com.jeebty.app.viewmodel.LedgerUtils.formatNum(tx.fx).replace(",", "") else "")
+    }
     var confirmDelete by remember(tx.id) { mutableStateOf(false) }
 
     if (confirmDelete) {
         AlertDialog(
             onDismissRequest = { confirmDelete = false },
-            title = { Text("حذف الحركة؟", fontFamily = BeirutiFont, fontWeight = FontWeight.Bold) },
-            text = { Text("رح تنحذف هالحركة وبيتغيّر رصيد الظرف. ما في رجعة.", fontFamily = IbmPlexFont, fontSize = 14.sp) },
+            containerColor = p.card,
+            title = { Text("حذف الحركة؟", fontFamily = BeirutiFont, fontWeight = FontWeight.Bold, color = p.foreground) },
+            text = { Text("رح تنحذف هالحركة وبيتغيّر رصيد الظرف. ما في رجعة.", fontFamily = IbmPlexFont, fontSize = 14.sp, color = p.mutedForeground) },
             confirmButton = {
                 TextButton(onClick = { onDelete(tx.id) }) {
                     Text("احذف", color = p.burgundy, fontFamily = IbmPlexFont, fontWeight = FontWeight.Bold)
                 }
             },
-            dismissButton = { TextButton(onClick = { confirmDelete = false }) { Text("إلغاء", fontFamily = IbmPlexFont) } }
+            dismissButton = { TextButton(onClick = { confirmDelete = false }) { Text("إلغاء", fontFamily = IbmPlexFont, color = p.mutedForeground) } }
         )
         return
     }
 
     AlertDialog(
         onDismissRequest = onDismiss,
+        containerColor = p.card,
         title = {
             Text(
                 when (tx.kind) { "income" -> "تعديل الدخل"; "expense" -> "تعديل المصروف"; else -> "حذف التصريف" },
-                fontFamily = BeirutiFont, fontWeight = FontWeight.Bold
+                fontFamily = BeirutiFont, fontWeight = FontWeight.Bold, color = p.foreground
             )
         },
         text = {
@@ -60,17 +65,20 @@ fun TxEditDialog(
                     FieldContainer(if (tx.kind == "income") "مصدر الدخل" else "ملاحظة") {
                         StyledTextField(note, { note = it }, hint = if (tx.kind == "income") "راتب، عمل حر..." else "تفاصيل (اختياري)")
                     }
+                    FieldContainer("سعر الصرف وقت العملية (ل.س لكل 1$)") {
+                        StyledTextField(fxStr, { fxStr = it }, hint = "اختياري", keyboardType = KeyboardType.Decimal)
+                    }
                     FieldContainer("التاريخ (YYYY-MM-DD)") {
                         StyledTextField(date, { date = it }, keyboardType = KeyboardType.Number)
                     }
                 }
             } else {
-                Text("التصريف ما بينعدّل. إذا غلطت احذفو وسجّلو من جديد.", fontFamily = IbmPlexFont, fontSize = 14.sp)
+                Text("التصريف ما بينعدّل. إذا غلطت احذفو وسجّلو من جديد.", fontFamily = IbmPlexFont, fontSize = 14.sp, color = p.mutedForeground)
             }
         },
         confirmButton = {
             if (editable) {
-                TextButton(onClick = { onSave(tx.id, amount, note, date) }) {
+                TextButton(onClick = { onSave(tx.id, amount, note, date, fxStr) }) {
                     Text("حفظ", color = p.primary, fontFamily = IbmPlexFont, fontWeight = FontWeight.Bold)
                 }
             }
@@ -80,7 +88,7 @@ fun TxEditDialog(
                 TextButton(onClick = { confirmDelete = true }) {
                     Text("احذف", color = p.burgundy, fontFamily = IbmPlexFont, fontWeight = FontWeight.Bold)
                 }
-                TextButton(onClick = onDismiss) { Text("إلغاء", fontFamily = IbmPlexFont) }
+                TextButton(onClick = onDismiss) { Text("إلغاء", fontFamily = IbmPlexFont, color = p.mutedForeground) }
             }
         }
     )

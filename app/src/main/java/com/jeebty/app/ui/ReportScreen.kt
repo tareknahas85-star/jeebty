@@ -17,6 +17,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.font.FontWeight
@@ -39,11 +40,14 @@ import kotlin.math.roundToInt
 @Composable
 fun ReportScreen(
     state: JeebtyUiState,
+    onCurrencyChange: (String) -> Unit,
     onSelectMonth: (String) -> Unit,
     onExportExcel: () -> Unit
 ) {
     val p = LocalJeebtyPalette.current
     val ctx = LocalContext.current
+    val curr = state.displayCurrency
+    val fallbackFx = state.prefs.fxMarket ?: 0.0
     val currentMonth = remember { LedgerUtils.currentMonthKey() }
     val monthOptions = remember(currentMonth) {
         LedgerUtils.lastNMonths(60, currentMonth).map { it to LedgerUtils.formatArabicMonthYear(it) }
@@ -72,8 +76,8 @@ fun ReportScreen(
     val periodLabel = when (period) {
         "1" -> "هالشهر"; "3" -> "آخر 3 شهور"; "6" -> "آخر 6 شهور"; "12" -> "آخر سنة"; "all" -> "كل الفترة"; else -> "الفترة المختارة"
     }
-    val summary = remember(state.transactions, monthSet) {
-        val parts = monthSet.map { LedgerUtils.monthSummary(state.transactions, it) }
+    val summary = remember(state.transactions, monthSet, curr, fallbackFx) {
+        val parts = monthSet.map { LedgerUtils.monthSummaryInCurrency(state.transactions, it, curr, fallbackFx) }
         LedgerUtils.MonthSummary(parts.sumOf { it.income }, parts.sumOf { it.expense })
     }
     val diff = summary.income - summary.expense
@@ -84,19 +88,19 @@ fun ReportScreen(
         }
     }
 
-    val breakdown = remember(state.envelopes, state.transactions, monthSet, prevSet) {
+    val breakdown = remember(state.envelopes, state.transactions, monthSet, prevSet, curr, fallbackFx) {
         val groups = state.envelopes.groupBy { it.name }.map { (nm, list) -> Triple(nm, list.first().kind, list.map { it.id }) } +
             Triple("مشترك", "variable", listOf("shared"))
         groups.map { (nm, kd, ids) ->
             val spent = state.transactions.filter { !it.deleted && it.kind == "expense" && it.envelopeId in ids && it.date.take(7) in monthSet }
-                .sumOf { LedgerUtils.toUsd(it.amount, it.currency, it.fx) }
+                .sumOf { LedgerUtils.toDisplayCurrency(it.amount, it.currency, it.fx, curr, fallbackFx) }
             val prev = state.transactions.filter { !it.deleted && it.kind == "expense" && it.envelopeId in ids && it.date.take(7) in prevSet }
-                .sumOf { LedgerUtils.toUsd(it.amount, it.currency, it.fx) }
+                .sumOf { LedgerUtils.toDisplayCurrency(it.amount, it.currency, it.fx, curr, fallbackFx) }
             Triple(EnvelopeEntity(ids.first(), nm, kd, 0.0, ""), spent, prev)
         }
     }
     val changed = remember(breakdown) { breakdown.filter { it.third > 0 && it.second != it.third } }
-    val chartColors = listOf(p.primary, p.teal, p.mutedForeground, p.burgundy, p.gold, p.secondary)
+    val chartColors = listOf(p.teal, p.primary, p.gold, Color(0xFF6366F1), Color(0xFF34D399), p.mutedForeground)
 
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
@@ -137,24 +141,44 @@ fun ReportScreen(
 
         item {
             HeroCard {
-                Text("صرفت · $periodLabel", fontFamily = IbmPlexFont, fontSize = 13.sp, color = p.heroForeground.copy(alpha = 0.8f))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text("صرفت · $periodLabel", fontFamily = IbmPlexFont, fontSize = 13.sp, color = p.heroForeground.copy(alpha = 0.8f))
+                    CurrencyTogglePill(currency = curr, onSelect = onCurrencyChange, onDarkSurface = true)
+                }
+                Spacer(Modifier.height(4.dp))
                 Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
-                        Text(LedgerUtils.formatMoney(summary.expense), fontFamily = BeirutiFont, fontWeight = FontWeight.ExtraBold, fontSize = 44.sp, color = p.heroForeground)
+                        Text(
+                            LedgerUtils.formatMoney(summary.expense, curr),
+                            fontFamily = BeirutiFont,
+                            fontWeight = FontWeight.ExtraBold,
+                            fontSize = if (curr == "SYP") 36.sp else 44.sp,
+                            color = p.heroForeground
+                        )
                     }
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp), modifier = Modifier.padding(bottom = 8.dp)) {
-                        Text("من", fontFamily = BeirutiFont, fontSize = 22.sp, color = p.heroForeground.copy(alpha = 0.6f))
+                        Text("من", fontFamily = BeirutiFont, fontSize = 20.sp, color = p.heroForeground.copy(alpha = 0.6f))
                         CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
-                            Text(LedgerUtils.formatMoney(summary.income), fontFamily = BeirutiFont, fontWeight = FontWeight.Bold, fontSize = 22.sp, color = p.heroForeground.copy(alpha = 0.7f))
+                            Text(
+                                LedgerUtils.formatCompactMoney(summary.income, curr),
+                                fontFamily = BeirutiFont,
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 20.sp,
+                                color = p.heroForeground.copy(alpha = 0.78f)
+                            )
                         }
                     }
                 }
                 Spacer(Modifier.height(10.dp))
-                Surface(shape = RoundedCornerShape(999.dp), color = p.gold) {
+                Surface(shape = RoundedCornerShape(999.dp), color = if (diff >= 0) p.teal else p.burgundy) {
                     Row(modifier = Modifier.padding(horizontal = 16.dp, vertical = 5.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Text(if (diff >= 0) "وفّرت" else "تجاوزت الدخل بـ", fontFamily = BeirutiFont, fontWeight = FontWeight.Bold, fontSize = 19.sp, color = p.hero)
+                        Text(if (diff >= 0) "وفّرت" else "تجاوزت الدخل بـ", fontFamily = BeirutiFont, fontWeight = FontWeight.Bold, fontSize = 17.sp, color = Color.White)
                         CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
-                            Text(LedgerUtils.formatMoney(abs(diff)), fontFamily = BeirutiFont, fontWeight = FontWeight.ExtraBold, fontSize = 19.sp, color = p.hero)
+                            Text(LedgerUtils.formatMoney(abs(diff), curr), fontFamily = BeirutiFont, fontWeight = FontWeight.ExtraBold, fontSize = 17.sp, color = Color.White)
                         }
                     }
                 }
@@ -188,7 +212,7 @@ fun ReportScreen(
                                                 Text(env.name, fontFamily = IbmPlexFont, fontSize = 12.sp, color = p.mutedForeground)
                                             }
                                             CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
-                                                Text(LedgerUtils.formatMoney(spent), fontFamily = BeirutiFont, fontWeight = FontWeight.Bold, fontSize = 20.sp, color = p.foreground)
+                                                Text(LedgerUtils.formatMoney(spent, curr), fontFamily = BeirutiFont, fontWeight = FontWeight.Bold, fontSize = if (curr == "SYP") 17.sp else 20.sp, color = p.foreground)
                                             }
                                         }
                                     }
@@ -223,7 +247,7 @@ fun ReportScreen(
                     NoticeBox(isTeal = true) {
                         val msg = if (summary.income > 0) {
                             val pct = (summary.expense / summary.income * 100.0).roundToInt()
-                            "صرفت $pct% من دخلك ($periodLabel). ${if (diff >= 0) "باقي معك ${LedgerUtils.formatMoney(diff)}" else "راجع توزيع ظروفك."}"
+                            "صرفت $pct% من دخلك ($periodLabel). ${if (diff >= 0) "باقي معك ${LedgerUtils.formatMoney(diff, curr)}" else "راجع توزيع ظروفك."}"
                         } else "لما تضيف دخلك ومصاريفك، بتظهر هون ملاحظات من أرقامك الفعلية."
                         Text(msg, fontFamily = IbmPlexFont, fontSize = 13.sp, color = p.foreground)
                     }
@@ -253,7 +277,7 @@ fun ReportScreen(
                     }
                 }
                 NoticeBox {
-                    Text("كل عملية محسوبة بسعر الصرف وقت تسجيلها؛ تغيّر سعر اليوم ما بيغيّر تقريرك القديم.", fontFamily = IbmPlexFont, fontSize = 13.sp, color = p.foreground)
+                    Text("كل عملية محسوبة بسعر الصرف المسجّل وقتها؛ تغيّر سعر اليوم ما بيغيّر تقريرك القديم.", fontFamily = IbmPlexFont, fontSize = 13.sp, color = p.foreground)
                 }
             }
         }
@@ -262,7 +286,9 @@ fun ReportScreen(
             Text("حسب الشهر", fontFamily = BeirutiFont, fontWeight = FontWeight.Bold, fontSize = 23.sp, color = p.foreground, modifier = Modifier.padding(top = 4.dp))
             Spacer(Modifier.height(8.dp))
             val shownMonths = remember(months) { (if (months.size == 1) LedgerUtils.lastNMonths(3, months.first()) else months.take(12)).reversed() }
-            val summaries = remember(state.transactions, shownMonths) { shownMonths.map { it to LedgerUtils.monthSummary(state.transactions, it) } }
+            val summaries = remember(state.transactions, shownMonths, curr, fallbackFx) {
+                shownMonths.map { it to LedgerUtils.monthSummaryInCurrency(state.transactions, it, curr, fallbackFx) }
+            }
             val maxExp = remember(summaries) { (summaries.maxOfOrNull { it.second.expense } ?: 1.0).coerceAtLeast(1.0) }
             Surface(modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(20.dp), color = p.card, border = BorderStroke(1.dp, p.border)) {
                 Row(modifier = Modifier.fillMaxWidth().padding(16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -270,7 +296,7 @@ fun ReportScreen(
                         val frac = (mSum.expense / maxExp).toFloat().coerceIn(0.05f, 1f)
                         Column(modifier = Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
                             CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
-                                Text(LedgerUtils.formatMoney(mSum.expense), fontFamily = BeirutiFont, fontWeight = FontWeight.Bold, fontSize = if (summaries.size > 6) 11.sp else 20.sp, color = p.primary, maxLines = 1)
+                                Text(LedgerUtils.formatCompactMoney(mSum.expense, curr), fontFamily = BeirutiFont, fontWeight = FontWeight.Bold, fontSize = if (summaries.size > 6 || curr == "SYP") 12.sp else 19.sp, color = p.teal, maxLines = 1)
                             }
                             Box(modifier = Modifier.height(92.dp).padding(vertical = 10.dp), contentAlignment = Alignment.BottomCenter) {
                                 Box(modifier = Modifier.width(20.dp).fillMaxHeight().clip(RoundedCornerShape(9.dp)).background(p.secondary), contentAlignment = Alignment.BottomCenter) {

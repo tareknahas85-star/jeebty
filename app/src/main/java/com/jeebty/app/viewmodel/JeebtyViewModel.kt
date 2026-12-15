@@ -319,18 +319,23 @@ class JeebtyViewModel(application: Application) : AndroidViewModel(application) 
                     showToast("انحوّل المبلغ بين الظروف")
                 }
                 ModalKind.EXCHANGE -> {
-                    val received = extraStr.trim().replace(",", ".").toDoubleOrNull()
-                    if (received == null || received <= 0.0) { showToast("اكتب كم استلمت بالعملة التانية", true); return@launch }
                     val srcCur = currency
                     val dstCur = LedgerUtils.otherCurrency(srcCur)
+                    val parsedReceived = extraStr.trim().replace(",", ".").toDoubleOrNull()?.takeIf { it > 0.0 }
+                    val received = parsedReceived ?: rawFx?.takeIf { it > 0.0 }?.let { r ->
+                        if (srcCur == "USD") amount!! * r else amount!! / r
+                    }
+                    if (received == null || received <= 0.0) { showToast("اكتب كم استلمت بالعملة التانية أو سعر الصرف", true); return@launch }
                     val srcOk = fromId == LedgerUtils.POOL || envCur(fromId) == srcCur
                     val dstOk = envelopeId == LedgerUtils.POOL || envCur(envelopeId) == dstCur
                     if (!srcOk || !dstOk) { showToast("اختار مصدر ووجهة بالعملات الصحيحة", true); return@launch }
                     val srcBal = if (fromId == LedgerUtils.POOL) LedgerUtils.poolBalance(txs, srcCur)
                                  else envs.firstOrNull { it.id == fromId }?.let { LedgerUtils.walletBalance(it, txs) } ?: 0.0
                     if (amount!! > srcBal + 0.001) { showToast("رصيدك من هالعملة مو كافي", true); return@launch }
-                    // السعر الفعلي: ليرة لكل دولار
-                    val actualFx = if (srcCur == "USD") received / amount else amount / received
+                    // السعر الفعلي: ليرة لكل دولار (أو السعر المخصص إذا انكتب مباشرة)
+                    val actualFx = if (parsedReceived != null) {
+                        if (srcCur == "USD") received / amount else amount / received
+                    } else rawFx!!
                     dao.upsertTransaction(TransactionEntity(UUID.randomUUID().toString(), "exchange", amount, srcCur, actualFx, envelopeId, fromId = fromId, note = note.trim(), date = date, updatedAt = nowIso, toAmount = received, marketFx = marketFx))
                     showToast("تم التصريف")
                 }
@@ -348,7 +353,8 @@ class JeebtyViewModel(application: Application) : AndroidViewModel(application) 
                 }
                 ModalKind.DEBT -> {
                     if (note.isBlank()) { showToast("اكتب اسم الشخص", true); return@launch }
-                    dao.upsertDebt(DebtEntity(UUID.randomUUID().toString(), note.trim(), direction, amount!!, currency, fx ?: 1.0, date, false, nowIso))
+                    val debtFx = rawFx?.takeIf { it > 0.0 } ?: marketFx.takeIf { it > 0.0 } ?: 1.0
+                    dao.upsertDebt(DebtEntity(UUID.randomUUID().toString(), note.trim(), direction, amount!!, currency, debtFx, date, false, nowIso))
                     showToast("انسجّل الدين")
                 }
                 ModalKind.INCOME -> {
@@ -367,17 +373,74 @@ class JeebtyViewModel(application: Application) : AndroidViewModel(application) 
             closeModal()
         }
     }
-    fun editTransaction(id: String, amountStr: String, note: String, date: String) {
+    fun editTransaction(id: String, amountStr: String, note: String, date: String, fxStr: String = "") {
         val amount = amountStr.trim().replace(",", ".").toDoubleOrNull()
         if (amount == null || amount <= 0.0) { showToast("اكتب مبلغ أكبر من صفر", true); return }
         val okDate = try { java.time.LocalDate.parse(date.trim()); true } catch (_: Exception) { false }
         if (!okDate) { showToast("التاريخ لازم يكون بهالشكل 2026-12-31", true); return }
+        val parsedFx = if (fxStr.isBlank()) null else fxStr.trim().replace(",", ".").toDoubleOrNull()
+        if (fxStr.isNotBlank() && (parsedFx == null || parsedFx <= 0.0)) {
+            showToast("أدخل سعر صرف صحيح أكبر من صفر", true); return
+        }
         viewModelScope.launch {
             val tx = dao.getTransactionsOnce().firstOrNull { it.id == id } ?: return@launch
             if (tx.kind == "income" && note.isBlank()) { showToast("اكتب اسم مصدر الدخل", true); return@launch }
-            dao.upsertTransaction(tx.copy(amount = amount, note = note.trim(), date = date.trim(), updatedAt = Instant.now().toString()))
+            dao.upsertTransaction(tx.copy(amount = amount, note = note.trim(), date = date.trim(), fx = parsedFx ?: tx.fx, updatedAt = Instant.now().toString()))
             showToast("انحفظ التعديل")
-            syncNow(silent = true)
+            if (SupabaseClient.isSignedIn(getApplication())) syncNow(silent = true)
+        }
+    }
+
+    fun editDebt(
+        id: String,
+        name: String,
+        direction: String,
+        amountStr: String,
+        currency: String,
+        fxStr: String,
+        due: String,
+        paid: Boolean
+    ) {
+        val cleanName = name.trim()
+        if (cleanName.isBlank()) { showToast("اكتب اسم الشخص", true); return }
+        val amount = amountStr.trim().replace(",", ".").toDoubleOrNull()
+        if (amount == null || amount <= 0.0) { showToast("اكتب مبلغ أكبر من صفر", true); return }
+        val cleanDue = due.trim()
+        if (cleanDue.isNotBlank()) {
+            val okDue = try { java.time.LocalDate.parse(cleanDue); true } catch (_: Exception) { false }
+            if (!okDue) { showToast("التاريخ لازم يكون بهالشكل 2026-12-31", true); return }
+        }
+        val parsedFx = if (fxStr.isBlank()) null else fxStr.trim().replace(",", ".").toDoubleOrNull()
+        if (fxStr.isNotBlank() && (parsedFx == null || parsedFx <= 0.0)) {
+            showToast("أدخل سعر صرف صحيح أكبر من صفر", true); return
+        }
+        viewModelScope.launch {
+            val existing = dao.getDebtsOnce().firstOrNull { it.id == id } ?: return@launch
+            val fallbackFx = uiState.value.prefs.fxMarket?.takeIf { it > 0.0 } ?: existing.fx
+            dao.upsertDebt(
+                existing.copy(
+                    name = cleanName,
+                    direction = direction,
+                    amount = amount,
+                    currency = currency,
+                    fx = parsedFx ?: fallbackFx,
+                    due = cleanDue,
+                    paid = paid,
+                    updatedAt = Instant.now().toString()
+                )
+            )
+            showToast("انحفظ تعديل الدين")
+            if (SupabaseClient.isSignedIn(getApplication())) syncNow(silent = true)
+        }
+    }
+
+    fun deleteDebt(id: String) {
+        viewModelScope.launch {
+            val now = Instant.now().toString()
+            dao.deleteDebt(id)
+            SyncEngine.addDebtTombstones(getApplication(), listOf(id), now)
+            showToast("انحذف الدين")
+            if (SupabaseClient.isSignedIn(getApplication())) syncNow(silent = true)
         }
     }
 
@@ -386,7 +449,7 @@ class JeebtyViewModel(application: Application) : AndroidViewModel(application) 
             val tx = dao.getTransactionsOnce().firstOrNull { it.id == id } ?: return@launch
             dao.upsertTransaction(tx.copy(deleted = true, updatedAt = Instant.now().toString()))
             showToast("انحذفت الحركة")
-            syncNow(silent = true)
+            if (SupabaseClient.isSignedIn(getApplication())) syncNow(silent = true)
         }
     }
 

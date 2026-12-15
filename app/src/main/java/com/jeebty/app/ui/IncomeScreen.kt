@@ -28,18 +28,25 @@ fun IncomeScreen(
     state: JeebtyUiState,
     onOpenModal: (ModalKind) -> Unit,
     onToggleRule: (String, Boolean) -> Unit,
-    onEditTx: (String, String, String, String) -> Unit = { _, _, _, _ -> },
+    onEditTx: (String, String, String, String, String) -> Unit = { _, _, _, _, _ -> },
     onDeleteTx: (String) -> Unit = {}
 ) {
     var editTx by remember { mutableStateOf<com.jeebty.app.data.TransactionEntity?>(null) }
     editTx?.let { t ->
         TxEditDialog(t, onDismiss = { editTx = null },
-            onSave = { id, a, n, d -> onEditTx(id, a, n, d); editTx = null },
+            onSave = { id, a, n, d, fx -> onEditTx(id, a, n, d, fx); editTx = null },
             onDelete = { id -> onDeleteTx(id); editTx = null })
     }
     val p = LocalJeebtyPalette.current
     val month = LedgerUtils.currentMonthKey()
-    val totalIncome = remember(state.transactions, month) { LedgerUtils.monthSummary(state.transactions, month).income }
+    val curr = state.displayCurrency
+    val fallbackFx = state.prefs.fxMarket ?: 0.0
+    val totalIncome = remember(state.transactions, month, curr, fallbackFx) {
+        LedgerUtils.monthSummaryInCurrency(state.transactions, month, curr, fallbackFx).income
+    }
+    val totalIncomeOther = remember(state.transactions, month, curr, fallbackFx) {
+        LedgerUtils.monthSummaryInCurrency(state.transactions, month, LedgerUtils.otherCurrency(curr), fallbackFx).income
+    }
     val poolUsdI = remember(state.transactions) { LedgerUtils.poolBalance(state.transactions, "USD") }
     val poolSypI = remember(state.transactions) { LedgerUtils.poolBalance(state.transactions, "SYP") }
     val unallocated = poolUsdI + (if ((state.prefs.fxMarket ?: 0.0) > 0) poolSypI / state.prefs.fxMarket!! else 0.0)
@@ -58,16 +65,16 @@ fun IncomeScreen(
                 Spacer(Modifier.height(4.dp))
                 CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
                     Text(
-                        text = LedgerUtils.formatMoney(totalIncome),
+                        text = LedgerUtils.formatMoney(totalIncome, curr),
                         fontFamily = BeirutiFont,
                         fontWeight = FontWeight.ExtraBold,
-                        fontSize = 52.sp,
-                        lineHeight = 54.sp,
+                        fontSize = if (curr == "SYP") 38.sp else 48.sp,
+                        lineHeight = 50.sp,
                         color = p.heroForeground
                     )
                 }
                 Text(
-                    text = if (state.prefs.fxMarket != null) "≈ ${LedgerUtils.formatMoney(totalIncome * state.prefs.fxMarket, "SYP")}" else "بالدولار",
+                    text = if (totalIncomeOther > 0 || fallbackFx > 0) "≈ ${LedgerUtils.formatMoney(totalIncomeOther, LedgerUtils.otherCurrency(curr))}" else "بالدولار",
                     fontFamily = IbmPlexFont,
                     fontSize = 13.sp,
                     color = p.heroForeground.copy(alpha = 0.78f)

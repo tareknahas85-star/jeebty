@@ -157,4 +157,13 @@ object JibtiIcons {
     val LogOut by lazy {
         lucideIcon("logout", listOf("m16 17 5-5-5-5", "M21 12H9", "M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"))
     }
+    val Mail by lazy {
+        lucideIcon("mail", listOf("M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z", "m22 6-10 7L2 6"))
+    }
+    val PieChart by lazy {
+        lucideIcon("pie-chart", listOf("M21.21 15.89A10 10 0 1 1 8 2.83", "M22 12A10 10 0 0 0 12 2v10z"))
+    }
+    val Pencil by lazy {
+        lucideIcon("pencil", listOf("M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z", "m15 5 4 4"))
+    }
 }
