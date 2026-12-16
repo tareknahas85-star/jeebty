@@ -3,60 +3,38 @@ package com.jeebty.app.ui
 import android.content.Intent
 import android.net.Uri
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.jeebty.app.data.FxRepository
+import com.jeebty.app.R
 import com.jeebty.app.data.UpdateInfo
 import com.jeebty.app.data.Updater
+import com.jeebty.app.icons.JibtiIcons
 import com.jeebty.app.theme.BeirutiFont
 import com.jeebty.app.theme.IbmPlexFont
 import com.jeebty.app.theme.LocalJeebtyPalette
 import com.jeebty.app.viewmodel.JeebtyUiState
-import com.jeebty.app.viewmodel.LedgerUtils
 import kotlinx.coroutines.launch
-
-@Composable
-private fun SectionTitle(text: String) {
-    val p = LocalJeebtyPalette.current
-    Text(text, fontFamily = BeirutiFont, fontWeight = FontWeight.Bold, fontSize = 23.sp, color = p.foreground, modifier = Modifier.padding(top = 6.dp))
-}
-
-@Composable
-private fun InfoRow(label: String, value: String, onClick: (() -> Unit)? = null) {
-    val p = LocalJeebtyPalette.current
-    Row(
-        modifier = Modifier.fillMaxWidth()
-            .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
-            .padding(horizontal = 16.dp, vertical = 12.dp),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Text(label, fontFamily = IbmPlexFont, fontSize = 13.sp, color = p.mutedForeground)
-        Text(
-            value, fontFamily = IbmPlexFont, fontSize = 13.sp, fontWeight = FontWeight.Medium,
-            color = if (onClick != null) p.teal else p.foreground,
-            textDecoration = if (onClick != null) TextDecoration.Underline else null
-        )
-    }
-}
 
 @Composable
 fun SettingsExtras(state: JeebtyUiState) {
     val p = LocalJeebtyPalette.current
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
-    val source by FxRepository.source.collectAsState()
     val ar = !Tr.isEn
+    val curVer = remember { Updater.currentVersion(ctx) }
 
     var checking by remember { mutableStateOf(false) }
     var updateMsg by remember { mutableStateOf("") }
@@ -64,60 +42,94 @@ fun SettingsExtras(state: JeebtyUiState) {
     var progress by remember { mutableStateOf(-1) }
 
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        // ── سعر الصرف
-        SectionTitle("سعر الصرف")
-        Surface(modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(18.dp), color = p.card, border = BorderStroke(1.dp, p.border)) {
-            Column {
-                val mk = state.prefs.fxMarket
-                InfoRow("سعر السوق · دمشق", if (mk != null && mk > 0) "${LedgerUtils.formatNum(mk)} ل.س" else "—")
-                Divider(color = p.border)
-                val of = state.prefs.fxOfficial
-                InfoRow("الرسمي", if (of != null && of > 0) "${LedgerUtils.formatNum(of)} ل.س" else "—")
-                Divider(color = p.border)
-                InfoRow("المصدر", source)
-                Divider(color = p.border)
-                InfoRow("آخر تحديث", if (mk != null) LedgerUtils.formatTimeAr(state.prefs.fxTimestamp) else "—")
-            }
-        }
+        Text(
+            text = "التطبيق والتحديث",
+            fontFamily = BeirutiFont,
+            fontWeight = FontWeight.Bold,
+            fontSize = 19.sp,
+            color = p.foreground,
+            modifier = Modifier.padding(start = 2.dp)
+        )
 
-        // ── اللغة
-        SectionTitle("اللغة")
-        Surface(modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(18.dp), color = p.card, border = BorderStroke(1.dp, p.border)) {
-            Row(modifier = Modifier.fillMaxWidth().padding(10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                listOf("ar" to "العربية", "en" to "English").forEach { (code, label) ->
-                    val sel = Tr.lang == code
-                    Button(
-                        onClick = { Tr.set(ctx, code) },
-                        modifier = Modifier.weight(1f).height(44.dp),
-                        shape = RoundedCornerShape(999.dp),
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = if (sel) p.primary else p.card,
-                            contentColor = if (sel) p.primaryForeground else p.foreground
-                        ),
-                        border = if (sel) null else BorderStroke(1.dp, p.border)
-                    ) { Text(label, fontFamily = IbmPlexFont, fontWeight = FontWeight.SemiBold, fontSize = 14.sp) }
+        // Update Card
+        Surface(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(18.dp),
+            color = p.card,
+            border = BorderStroke(1.dp, p.border)
+        ) {
+            Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Box(
+                            modifier = Modifier
+                                .size(34.dp)
+                                .clip(CircleShape)
+                                .background(p.primary.copy(alpha = 0.14f)),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(JibtiIcons.RefreshCw, contentDescription = null, tint = p.primary, modifier = Modifier.size(16.dp))
+                        }
+                        Column {
+                            Text("تحديث التطبيق", fontFamily = IbmPlexFont, fontWeight = FontWeight.SemiBold, fontSize = 14.sp, color = p.foreground)
+                            Text("الإصدار $curVer", fontFamily = IbmPlexFont, fontSize = 11.sp, color = p.mutedForeground)
+                        }
+                    }
+
+                    if (info == null) {
+                        OutlinedButton(
+                            enabled = !checking,
+                            onClick = {
+                                scope.launch {
+                                    checking = true
+                                    updateMsg = ""
+                                    try {
+                                        val r = Updater.check(ctx)
+                                        info = r
+                                        if (r == null) updateMsg = if (ar) "أنت على آخر نسخة" else "You're on the latest version"
+                                    } catch (_: Exception) {
+                                        updateMsg = if (ar) "تعذّر التحقق، تأكد من الإنترنت" else "Couldn't check, check your internet"
+                                    }
+                                    checking = false
+                                }
+                            },
+                            shape = RoundedCornerShape(999.dp),
+                            border = BorderStroke(1.dp, p.border),
+                            contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp),
+                            modifier = Modifier.height(34.dp)
+                        ) {
+                            Text(
+                                text = if (checking) (if (ar) "…" else "…") else "تحقق",
+                                fontFamily = IbmPlexFont,
+                                fontWeight = FontWeight.SemiBold,
+                                fontSize = 12.sp,
+                                color = p.primary
+                            )
+                        }
+                    }
                 }
-            }
-        }
 
-        // ── التحديث
-        SectionTitle("التحديث")
-        Surface(modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(18.dp), color = p.card, border = BorderStroke(1.dp, p.border)) {
-            Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text(
-                    (if (ar) "نسختك الحالية: " else "Current version: ") + Updater.currentVersion(ctx),
-                    fontFamily = IbmPlexFont, fontSize = 13.sp, color = p.foreground
-                )
                 if (updateMsg.isNotBlank()) {
                     Text(updateMsg, fontFamily = IbmPlexFont, fontSize = 12.sp, color = p.mutedForeground)
                 }
+
                 val inf = info
                 if (inf != null) {
+                    Divider(color = p.border)
                     Text(
-                        (if (ar) "نسخة جديدة متوفرة: " else "New version available: ") + inf.version,
-                        fontFamily = IbmPlexFont, fontWeight = FontWeight.SemiBold, fontSize = 14.sp, color = p.primary
+                        text = (if (ar) "نسخة جديدة متوفرة: " else "New version available: ") + inf.version,
+                        fontFamily = IbmPlexFont,
+                        fontWeight = FontWeight.SemiBold,
+                        fontSize = 13.sp,
+                        color = p.teal
                     )
-                    if (inf.notes.isNotBlank()) Text(inf.notes.take(400), fontFamily = IbmPlexFont, fontSize = 12.sp, color = p.mutedForeground)
+                    if (inf.notes.isNotBlank()) {
+                        Text(inf.notes.take(360), fontFamily = IbmPlexFont, fontSize = 12.sp, color = p.mutedForeground)
+                    }
                     Button(
                         enabled = progress < 0,
                         onClick = {
@@ -133,67 +145,78 @@ fun SettingsExtras(state: JeebtyUiState) {
                                 }
                             }
                         },
-                        modifier = Modifier.fillMaxWidth().height(46.dp),
+                        modifier = Modifier.fillMaxWidth().height(44.dp),
                         shape = RoundedCornerShape(999.dp),
                         colors = ButtonDefaults.buttonColors(containerColor = p.primary, contentColor = p.primaryForeground)
                     ) {
-                        Text(if (progress >= 0) "${if (ar) "عم ينزّل" else "Downloading"} $progress%" else if (ar) "نزّل وثبّت التحديث" else "Download & install", fontFamily = IbmPlexFont, fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
-                    }
-                } else {
-                    OutlinedButton(
-                        enabled = !checking,
-                        onClick = {
-                            scope.launch {
-                                checking = true
-                                updateMsg = ""
-                                try {
-                                    val r = Updater.check(ctx)
-                                    info = r
-                                    if (r == null) updateMsg = if (ar) "أنت على آخر نسخة" else "You're on the latest version"
-                                } catch (e: Exception) {
-                                    updateMsg = if (ar) "تعذّر التحقق، تأكد من الإنترنت" else "Couldn't check, check your internet"
-                                }
-                                checking = false
-                            }
-                        },
-                        modifier = Modifier.fillMaxWidth().height(46.dp),
-                        shape = RoundedCornerShape(999.dp),
-                        border = BorderStroke(1.dp, p.border)
-                    ) {
-                        Text(if (checking) (if (ar) "عم نتحقق…" else "Checking…") else if (ar) "تحقق من التحديثات" else "Check for updates", fontFamily = IbmPlexFont, fontWeight = FontWeight.SemiBold, fontSize = 14.sp, color = p.primary)
+                        Text(
+                            text = if (progress >= 0) "${if (ar) "عم ينزّل" else "Downloading"} $progress%" else if (ar) "نزّل وثبّت التحديث" else "Download & install",
+                            fontFamily = IbmPlexFont,
+                            fontWeight = FontWeight.SemiBold,
+                            fontSize = 13.sp
+                        )
                     }
                 }
             }
         }
 
-        // ── عن التطبيق
-        SectionTitle("عن التطبيق")
-        Surface(modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(18.dp), color = p.card, border = BorderStroke(1.dp, p.border)) {
-            Column {
-                InfoRow("التطبيق", if (ar) "جيبتي · Jeebty" else "Jeebty")
-                Divider(color = p.border)
-                InfoRow("الإصدار", Updater.currentVersion(ctx))
-                Divider(color = p.border)
-                InfoRow("الكود المفتوح", "GitHub") { ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(Updater.REPO_URL))) }
-                Divider(color = p.border)
-                Text(
-                    if (ar) "جيبتي: دفتر مصاريف بالليرة والدولار، بظروف، وسعر صرف حي، وبدون إعلانات."
-                    else "Jeebty: a lira & dollar expense tracker with envelopes, live exchange rates and no ads.",
-                    fontFamily = IbmPlexFont, fontSize = 12.sp, color = p.mutedForeground,
-                    modifier = Modifier.padding(16.dp)
-                )
-            }
-        }
+        // Unified About & Developer Footer Card
+        Surface(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(18.dp),
+            color = p.card,
+            border = BorderStroke(1.dp, p.border)
+        ) {
+            Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    Image(
+                        painter = painterResource(R.drawable.jeebty_logo_mark),
+                        contentDescription = "جيبتي",
+                        modifier = Modifier.size(38.dp)
+                    )
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(if (ar) "جيبتي · Jeebty" else "Jeebty", fontFamily = BeirutiFont, fontWeight = FontWeight.Bold, fontSize = 18.sp, color = p.foreground)
+                        Text("v$curVer · ${if (ar) "تطوير: طارق نحاس" else "Built by Tarek Nahas"}", fontFamily = IbmPlexFont, fontSize = 11.sp, color = p.mutedForeground)
+                    }
+                }
 
-        // ── معلوماتي
-        SectionTitle("معلوماتي")
-        Surface(modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(18.dp), color = p.card, border = BorderStroke(1.dp, p.border)) {
-            Column {
-                InfoRow("المطوّر", if (ar) "طارق نحاس" else "Tarek Nahas")
+                Text(
+                    text = if (ar) "دفتر مصاريف بالليرة والدولار، بظروف، وسعر صرف حي، وبدون إعلانات."
+                    else "A lira & dollar expense tracker with envelopes, live exchange rates and no ads.",
+                    fontFamily = IbmPlexFont,
+                    fontSize = 12.sp,
+                    color = p.mutedForeground
+                )
+
                 Divider(color = p.border)
-                InfoRow("البريد", "tareknahas@live.com") { ctx.startActivity(Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:tareknahas@live.com"))) }
-                Divider(color = p.border)
-                InfoRow("GitHub", "tareknahas85-star") { ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/tareknahas85-star"))) }
+
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedButton(
+                        onClick = { ctx.startActivity(Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:tareknahas@live.com"))) },
+                        modifier = Modifier.weight(1f).height(38.dp),
+                        shape = RoundedCornerShape(999.dp),
+                        border = BorderStroke(1.dp, p.border),
+                        contentPadding = PaddingValues(horizontal = 10.dp)
+                    ) {
+                        Icon(JibtiIcons.Mail, contentDescription = null, tint = p.teal, modifier = Modifier.size(14.dp))
+                        Spacer(Modifier.width(6.dp))
+                        Text("البريد", fontFamily = IbmPlexFont, fontSize = 12.sp, color = p.foreground)
+                    }
+                    OutlinedButton(
+                        onClick = { ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(Updater.REPO_URL))) },
+                        modifier = Modifier.weight(1f).height(38.dp),
+                        shape = RoundedCornerShape(999.dp),
+                        border = BorderStroke(1.dp, p.border),
+                        contentPadding = PaddingValues(horizontal = 10.dp)
+                    ) {
+                        Icon(JibtiIcons.Cloud, contentDescription = null, tint = p.goldStrong, modifier = Modifier.size(14.dp))
+                        Spacer(Modifier.width(6.dp))
+                        Text("GitHub", fontFamily = IbmPlexFont, fontSize = 12.sp, color = p.foreground)
+                    }
+                }
             }
         }
     }

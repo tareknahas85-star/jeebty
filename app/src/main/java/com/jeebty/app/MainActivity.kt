@@ -241,7 +241,8 @@ private fun JeebtyRoot(
                             onUpdateAccountName = vm::updateAccountName,
                             onSyncNow = vm::syncNow,
                             onMergeGuest = vm::mergeGuestData,
-                            onSignOut = vm::signOutAccount
+                            onSignOut = vm::signOutAccount,
+                            onOpenFxModal = vm::openFxModal
                         )
                     }
                     composable("scan") {
