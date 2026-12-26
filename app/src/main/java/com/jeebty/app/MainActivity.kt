@@ -256,7 +256,8 @@ private fun JeebtyRoot(
                                 vm.openModal(ModalKind.EXPENSE, suggestion = sug, jobToClearId = jobId)
                             },
                             onOpenSignIn = vm::openSignInModal,
-                            onAddItems = vm::addReceiptItems
+                            onAddItems = vm::addReceiptItems,
+                            onOpenAiSettings = { navigateTo("settings") }
                         )
                     }
                     composable("shared") {

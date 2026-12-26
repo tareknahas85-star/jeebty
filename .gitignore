@@ -12,6 +12,5 @@ archive/
 reference/
 *.bak*
 *.log
-# secret keys (copy the .example files and fill your own)
-app/src/main/java/com/jeebty/app/data/AiConfig.kt
+# optional sp-today key (copy the .example file and fill your own)
 app/src/main/java/com/jeebty/app/data/FxConfig.kt

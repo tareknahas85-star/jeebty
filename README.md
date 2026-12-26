@@ -21,8 +21,8 @@
 
 [English](#in-english) &nbsp;·&nbsp; [بالعربي](#بالعربي)
 
-> **Keys:** sync uses a free Supabase project (the public key is already inside the app, sign-in is optional). To build the app yourself, add your own Gemini key, see [How to build it](#how-to-build-it).
-> **المفاتيح:** المزامنة بتستعمل مشروع Supabase مجاني (المفتاح العام موجود بالتطبيق، وتسجيل الدخول اختياري). إذا بدك تبني التطبيق بنفسك، ضيف مفتاح Gemini الخاص فيك، شوف [كيف بتبنيه](#كيف-بتبنيه).
+> **Keys:** sync uses a free Supabase project (the public key is already inside the app, sign-in is optional). Reading receipts by photo needs your own free Gemini key: add it in the app settings, it stays on your phone.
+> **المفاتيح:** المزامنة بتستعمل مشروع Supabase مجاني (المفتاح العام موجود بالتطبيق، وتسجيل الدخول اختياري). قراءة الفاتورة بالصورة بدها مفتاح Gemini مجاني خاص فيك: حطو من إعدادات التطبيق، وبيضل على موبايلك.
 
 ## Download · التحميل
 
@@ -44,7 +44,7 @@ Jeebty is an Android app that keeps your money in envelopes, in Syrian pounds an
 - Envelopes with a monthly budget, one line per currency. Envelopes with the same name are shown in one row. Long-press an envelope to delete it
 - Currency exchange at your real rate: say how many dollars you exchanged and how many pounds you got, and the app remembers your rate
 - Live dollar rate from SYPNow, with sp-today as a backup. The app shows which source it used and when it was updated, and you can type your own rate
-- Add an expense by photo: the camera reads the receipt and lists the items (uses a Gemini key, with a daily limit per phone)
+- Add an expense by photo: the camera reads the receipt and lists the items (needs your own free Gemini key, added in the app settings)
 - Add an expense by voice, for example "paid 100 pounds for bread"
 - Reports for one month, 3 months, 6 months, a year, everything, or dates you pick
 - Debt book, fixed monthly expenses, income sources
@@ -60,7 +60,7 @@ Jeebty is an Android app that keeps your money in envelopes, in Syrian pounds an
 
 ### How to build it
 
-1. Copy `AiConfig.kt.example` to `AiConfig.kt`, and `FxConfig.kt.example` to `FxConfig.kt`, in `app/src/main/java/com/jeebty/app/data/`, and put your own keys (a Gemini key from Google AI Studio, sp-today is optional). These two files are in `.gitignore` on purpose.
+1. Copy `FxConfig.kt.example` to `FxConfig.kt` in `app/src/main/java/com/jeebty/app/data/`. The sp-today key in it is optional. This file is in `.gitignore` on purpose.
 2. Build:
 
 ```bash
@@ -86,7 +86,7 @@ More details are in [docs/FEATURES.md](docs/FEATURES.md) and [docs/SPEC.md](docs
 - ظروف بميزانية شهرية، وسطر لكل عملة. الظروف اللي بنفس الاسم بتطلع بصف واحد. دوس مطوّل عالظرف لتحذفو
 - تصريف عملة بسعرك الفعلي: قلو كم دولار صرّفت وكم ليرة استلمت، والتطبيق بيحفظ سعرك
 - سعر الدولار الحي من SYPNow، وsp-today احتياطي. التطبيق بيقلك أي مصدر استعمل ومتى انحدّث، وبتقدر تكتب سعرك أنت
-- ضيف مصروف بصورة: الكاميرا بتقرا الفاتورة وبتطلعلك الأصناف (بيستعمل مفتاح Gemini، وفي حد يومي لكل جهاز)
+- ضيف مصروف بصورة: الكاميرا بتقرا الفاتورة وبتطلعلك الأصناف (بدها مفتاح Gemini مجاني خاص فيك، بتحطو من إعدادات التطبيق)
 - ضيف مصروف بصوتك، مثلًا «دفعت 100 ليرة سعر خبز»
 - تقارير لشهر، أو 3 شهور، أو 6، أو سنة، أو كل شي، أو تواريخ بتختارها
 - دفتر ديون، ومصاريف ثابتة كل شهر، ومصادر دخل
@@ -102,7 +102,7 @@ More details are in [docs/FEATURES.md](docs/FEATURES.md) and [docs/SPEC.md](docs
 
 ### كيف بتبنيه
 
-1. انسخ `AiConfig.kt.example` لـ `AiConfig.kt`، و`FxConfig.kt.example` لـ `FxConfig.kt`، بمجلد `app/src/main/java/com/jeebty/app/data/`، وحط مفاتيحك (مفتاح Gemini من Google AI Studio، وsp-today اختياري). هالملفين بـ `.gitignore` عن قصد.
+1. انسخ `FxConfig.kt.example` لـ `FxConfig.kt` بمجلد `app/src/main/java/com/jeebty/app/data/`. مفتاح sp-today اللي فيه اختياري. هالملف بـ `.gitignore` عن قصد.
 2. ابنيه:
 
 ```bash

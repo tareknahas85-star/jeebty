@@ -11,7 +11,6 @@ import android.media.MediaRecorder
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
-import android.provider.OpenableColumns
 import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.AndroidViewModel
@@ -667,43 +666,30 @@ class JeebtyViewModel(application: Application) : AndroidViewModel(application) 
         }
     }
 
-
-    private fun queryDisplayName(uri: Uri): String {
-        return try {
-            val ctx = getApplication<Application>()
-            ctx.contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { c ->
-                if (c.moveToFirst()) c.getString(0) ?: "" else ""
-            } ?: ""
-        } catch (_: Exception) {
-            ""
-        }
-    }
-
     fun queueReceiptFromUri(uri: Uri) {
         viewModelScope.launch(Dispatchers.IO) {
             val ctx = getApplication<Application>()
-            val displayName = queryDisplayName(uri)
             val dir = File(ctx.filesDir, "media").apply { mkdirs() }
             val outFile = File(dir, "receipt_${System.currentTimeMillis()}.jpg")
             ctx.contentResolver.openInputStream(uri)?.use { inp ->
                 outFile.outputStream().use { out -> inp.copyTo(out) }
             }
-            enqueueAndAnalyzeMedia("receipt", outFile, "image/jpeg", displayName)
+            enqueueAndAnalyzeMedia("receipt", outFile, "image/jpeg")
         }
     }
 
     fun queueReceiptFromFile(file: File) {
         viewModelScope.launch(Dispatchers.IO) {
-            enqueueAndAnalyzeMedia("receipt", file, "image/jpeg", file.name)
+            enqueueAndAnalyzeMedia("receipt", file, "image/jpeg")
         }
     }
 
-    private suspend fun enqueueAndAnalyzeMedia(kind: String, file: File, mime: String, nameHint: String) {
+    private suspend fun enqueueAndAnalyzeMedia(kind: String, file: File, mime: String) {
         val jobId = UUID.randomUUID().toString()
         val initial = JobEntity(jobId, kind, file.absolutePath, mime, "processing")
         dao.upsertJob(initial)
         delay(220)
-        val res = if (kind == "receipt") analyzeReceiptSmart(file, nameHint) else MediaAnalyzer.analyzeVoice(file)
+        val res = if (kind == "receipt") analyzeReceiptSmart(file) else MediaAnalyzer.analyzeVoice(file)
         if (res.ok) {
             dao.upsertJob(
                 initial.copy(
@@ -733,7 +719,7 @@ class JeebtyViewModel(application: Application) : AndroidViewModel(application) 
             dao.upsertJob(existing.copy(status = "processing", error = ""))
             delay(200)
             val file = File(existing.filePath)
-            val res = if (existing.kind == "receipt") analyzeReceiptSmart(file, "") else MediaAnalyzer.analyzeVoice(file)
+            val res = if (existing.kind == "receipt") analyzeReceiptSmart(file) else MediaAnalyzer.analyzeVoice(file)
             if (res.ok) {
                 dao.upsertJob(
                     existing.copy(
@@ -756,9 +742,9 @@ class JeebtyViewModel(application: Application) : AndroidViewModel(application) 
         }
     }
 
-    /** Gemini أولاً؛ وإذا ما توفر (بلا نت/حصة) منرجع للقراءة المحلية. */
-    private fun analyzeReceiptSmart(file: File, hint: String): MediaAnalysisResult =
-        GeminiReceipt.analyze(getApplication<Application>(), file) ?: MediaAnalyzer.analyzeReceipt(file, hint)
+    /** Gemini أولاً؛ وإذا ما توفر (بلا مفتاح/نت/حصة) منحفظ الصورة والمستخدم بيدخل المبلغ. */
+    private fun analyzeReceiptSmart(file: File): MediaAnalysisResult =
+        GeminiReceipt.analyze(getApplication<Application>(), file) ?: MediaAnalyzer.analyzeReceipt(file)
 
     /** إضافة أصناف الفاتورة كمصاريف، كل صنف بظرفو (مع سحب تلقائي من الدخل غير الموزّع إذا لزم). */
     fun addReceiptItems(jobId: String) {

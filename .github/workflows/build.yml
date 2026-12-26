@@ -24,13 +24,12 @@ jobs:
         with:
           gradle-version: '8.14.3'
 
-      # The two key files are not in the repo on purpose (see .gitignore).
-      # For this build check we use the empty example files, so the app compiles
-      # but receipt scanning and the backup rate source stay off.
-      - name: Create placeholder key files
+      # FxConfig.kt is not in the repo on purpose (see .gitignore).
+      # For this build check we use the empty example file, so the app compiles
+      # but the backup rate source stays off. Gemini keys are entered by each user in the app.
+      - name: Create placeholder key file
         run: |
           D=app/src/main/java/com/jeebty/app/data
-          cp $D/AiConfig.kt.example $D/AiConfig.kt
           cp $D/FxConfig.kt.example $D/FxConfig.kt
 
       - name: Build Debug APK

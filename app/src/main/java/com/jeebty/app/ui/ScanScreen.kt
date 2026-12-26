@@ -20,6 +20,7 @@ import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -27,6 +28,7 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.jeebty.app.data.AiConfig
 import com.jeebty.app.icons.JibtiIcons
 import com.jeebty.app.theme.BeirutiFont
 import com.jeebty.app.theme.IbmPlexFont
@@ -44,9 +46,12 @@ fun ScanScreen(
     onTogglePlayVoice: (String) -> Unit,
     onReviewJob: (ExpenseSuggestion, String) -> Unit,
     onOpenSignIn: () -> Unit,
-    onAddItems: (String) -> Unit = {}
+    onAddItems: (String) -> Unit = {},
+    onOpenAiSettings: () -> Unit = {}
 ) {
     val p = LocalJeebtyPalette.current
+    val ctx = LocalContext.current
+    val hasAiKey = remember { AiConfig.hasKey(ctx) }
 
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
@@ -90,6 +95,13 @@ fun ScanScreen(
                         Spacer(Modifier.width(8.dp))
                         Text("التقاط أو اختيار صورة", fontFamily = IbmPlexFont, fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
                     }
+                }
+            }
+        }
+        if (!hasAiKey) {
+            item {
+                NoticeBox(onClick = onOpenAiSettings) {
+                    Text("لقراءة أصناف الفاتورة تلقائياً، حط مفتاح Gemini تبعك من الإعدادات. اضغط هون.", fontFamily = IbmPlexFont, fontSize = 12.sp, color = p.foreground)
                 }
             }
         }
@@ -173,7 +185,7 @@ fun ScanScreen(
                                     )
                                     Text(
                                         text = when (job.status) {
-                                            "ready" -> "قرأنا " + if (job.kind == "receipt") "الفاتورة" else "التسجيل"
+                                            "ready" -> if (job.kind == "receipt" && job.resultAmount == null) "انحفظت الصورة" else "قرأنا " + if (job.kind == "receipt") "الفاتورة" else "التسجيل"
                                             "processing" -> "عم نحلّل…"
                                             "error" -> "تعذّر التحليل"
                                             else -> "بالانتظار"

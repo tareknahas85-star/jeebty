@@ -16,26 +16,10 @@ import java.net.URL
 object GeminiReceipt {
     private val ENVELOPES = listOf("أكل", "مواصلات", "إيجار", "طلعات", "توفير", "طوارئ", "فواتير", "أخرى")
 
-    private const val PREFS = "gemini_quota"
-
-    /** true إذا لسا في حصة يومية. */
-    fun hasQuota(ctx: Context): Boolean {
-        val sp = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-        val today = LedgerUtils.todayDateStr()
-        val n = if (sp.getString("day", "") == today) sp.getInt("n", 0) else 0
-        return n < AiConfig.GEMINI_DAILY_LIMIT
-    }
-
-    private fun bump(ctx: Context) {
-        val sp = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-        val today = LedgerUtils.todayDateStr()
-        val n = if (sp.getString("day", "") == today) sp.getInt("n", 0) else 0
-        sp.edit().putString("day", today).putInt("n", n + 1).apply()
-    }
-
-    /** null = ما قدرنا (بلا نت/حصة/خطأ) فالمتصل بيرجع للقراءة المحلية. */
+    /** null = ما قدرنا (بلا مفتاح/نت/حصة/خطأ) فالمستخدم بيدخل المبلغ يدوياً. */
     fun analyze(ctx: Context, file: File): MediaAnalysisResult? {
-        if (!hasQuota(ctx)) return null
+        val key = AiConfig.key(ctx)
+        if (key.isEmpty()) return null
         val b64 = encodeImage(file) ?: return null
         val prompt = """
 أنت تقرأ فاتورة (قد تكون بالعربي أو الإنجليزي، بالليرة السورية أو بالدولار).
@@ -51,20 +35,19 @@ object GeminiReceipt {
                 .put(JSONObject().put("inline_data", JSONObject().put("mime_type", "image/jpeg").put("data", b64))))))
             .put("generationConfig", JSONObject().put("responseMimeType", "application/json").put("temperature", 0))
         return try {
-            val url = URL("https://generativelanguage.googleapis.com/v1beta/models/${AiConfig.GEMINI_MODEL}:generateContent")
+            val url = URL("${AiConfig.API_BASE}${AiConfig.GEMINI_MODEL}:generateContent")
             val conn = (url.openConnection() as HttpURLConnection).apply {
                 requestMethod = "POST"
                 connectTimeout = 15000
                 readTimeout = 45000
                 doOutput = true
                 setRequestProperty("Content-Type", "application/json")
-                setRequestProperty("x-goog-api-key", AiConfig.GEMINI_KEY)
+                setRequestProperty("x-goog-api-key", key)
             }
             conn.outputStream.use { it.write(body.toString().toByteArray(Charsets.UTF_8)) }
             if (conn.responseCode !in 200..299) { conn.disconnect(); return null }
             val text = conn.inputStream.bufferedReader(Charsets.UTF_8).use { it.readText() }
             conn.disconnect()
-            bump(ctx)
             parse(text)
         } catch (_: Exception) {
             null

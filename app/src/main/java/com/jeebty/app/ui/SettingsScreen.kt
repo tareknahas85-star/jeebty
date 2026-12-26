@@ -426,7 +426,13 @@ fun SettingsScreen(
             }
         }
 
-        // 4. Backup (2-Column Bento Tiles)
+        // 4. Receipt reading (user's own Gemini key)
+        item {
+            SettingsGroupHeader("قراءة الفواتير")
+            AiKeySettings()
+        }
+
+        // 5. Backup (2-Column Bento Tiles)
         item {
             SettingsGroupHeader("النسخ الاحتياطي")
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -482,7 +488,7 @@ fun SettingsScreen(
             }
         }
 
-        // 5. App Updates & About
+        // 6. App Updates & About
         item {
             SettingsExtras(state)
         }

@@ -21,7 +21,7 @@ Thanks for wanting to help. This is a small open project, and every bit of help 
 
 ### Build and run
 
-Open the project in Android Studio and run it, or fork the repo and let GitHub Actions check the build (`.github/workflows/build.yml`). Copy `AiConfig.kt.example` and `FxConfig.kt.example` (in `app/src/main/java/com/jeebty/app/data/`) to `AiConfig.kt` and `FxConfig.kt` and put your own keys there. Those two files are in `.gitignore`, never commit them.
+Open the project in Android Studio and run it, or fork the repo and let GitHub Actions check the build (`.github/workflows/build.yml`). Copy `FxConfig.kt.example` (in `app/src/main/java/com/jeebty/app/data/`) to `FxConfig.kt`; the sp-today key in it is optional. That file is in `.gitignore`, never commit it. The Gemini key is entered in the app settings, never put it in the code.
 
 ### Commit messages
 
@@ -52,7 +52,7 @@ By contributing you agree that your work is released under this project's licens
 
 ### كيف بتبني وبتشغّل
 
-افتح المشروع بـ Android Studio وشغّلو، أو اعمل fork وخلّي GitHub Actions يتأكد من البناء (`.github/workflows/build.yml`). انسخ `AiConfig.kt.example` و`FxConfig.kt.example` (بمجلد `app/src/main/java/com/jeebty/app/data/`) لـ `AiConfig.kt` و`FxConfig.kt` وحط مفاتيحك فيهم. هالملفين بـ `.gitignore`، لا تعمللهم commit أبداً.
+افتح المشروع بـ Android Studio وشغّلو، أو اعمل fork وخلّي GitHub Actions يتأكد من البناء (`.github/workflows/build.yml`). انسخ `FxConfig.kt.example` (بمجلد `app/src/main/java/com/jeebty/app/data/`) لـ `FxConfig.kt`؛ مفتاح sp-today اللي فيه اختياري. هالملف بـ `.gitignore`، لا تعمللو commit أبداً. مفتاح Gemini بينحط من إعدادات التطبيق، لا تحطو بالكود أبداً.
 
 ### رسائل الـ commit
 

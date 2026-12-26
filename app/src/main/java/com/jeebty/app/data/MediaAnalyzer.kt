@@ -18,9 +18,8 @@ data class MediaAnalysisResult(
 )
 
 object MediaAnalyzer {
-    private val amountRegex = Regex("""(?<!\d)(\d{1,7}(?:[.,]\d{1,2})?)(?:\s*(?:\$|USD|دولار|ل\.س|SYP|ليرة))?""")
-
-    fun analyzeReceipt(file: File, originalNameHint: String = ""): MediaAnalysisResult {
+    /** بلا Gemini ما منقدر نقرا الصورة: منترك المبلغ فاضي ليدخلو المستخدم، وما منخمّن شي. */
+    fun analyzeReceipt(file: File): MediaAnalysisResult {
         if (!file.exists() || file.length() <= 0L) {
             return MediaAnalysisResult(
                 ok = false,
@@ -35,21 +34,11 @@ object MediaAnalyzer {
                 error = "تعذّر التحليل. الملف مو صورة صالحة؛ فيك تعيد المحاولة."
             )
         }
-        val hintText = originalNameHint.ifBlank { file.nameWithoutExtension }
-        val match = amountRegex.find(hintText)
-        val parsedAmt = match?.groupValues?.getOrNull(1)?.replace(",", ".")?.toDoubleOrNull()
-            ?.takeIf { it > 0.0 && !hintText.startsWith("receipt_") }
-        val isUsd = hintText.contains("$") || hintText.contains("USD", ignoreCase = true) || hintText.contains("دولار")
-        val merchant = if (originalNameHint.isNotBlank() && !originalNameHint.startsWith("receipt_")) {
-            originalNameHint.substringBeforeLast(".").take(32)
-        } else {
-            "فاتورة مصوّرة (${opts.outWidth}×${opts.outHeight})"
-        }
         return MediaAnalysisResult(
             ok = true,
-            amount = parsedAmt,
-            currency = if (isUsd) "USD" else "SYP",
-            merchant = merchant,
+            amount = null,
+            currency = "SYP",
+            merchant = "فاتورة مصوّرة",
             envelope = "أكل",
             date = LedgerUtils.todayDateStr(),
             itemsCount = 1
