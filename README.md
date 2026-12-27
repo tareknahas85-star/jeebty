@@ -23,7 +23,13 @@
 
 [بالعربي](#arabic) &nbsp;·&nbsp; [English](#english) &nbsp;·&nbsp; [للمطورين · Development](#development)
 
-![Jeebty poster](docs/Jeebty-poster.png)
+| الرئيسية<br>Home | التقرير الشهري<br>Monthly report | دفتر الديون<br>Debts | تصريف العملة<br>Currency exchange |
+|:---:|:---:|:---:|:---:|
+| ![jeebty: Home](docs/screenshots/home.png) | ![jeebty: Monthly report](docs/screenshots/report.png) | ![jeebty: Debts](docs/screenshots/debts.png) | ![jeebty: Currency exchange](docs/screenshots/exchange.png) |
+
+<sub>لقطات حقيقية من التطبيق، والأرقام والأسماء تجريبية.</sub>
+
+<sub>Real screenshots of the app, with demo data.</sub>
 
 </div>
 
