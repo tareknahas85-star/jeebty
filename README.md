@@ -15,6 +15,7 @@
 # Jeebty · جيبتي
 
 **مصاريفك بالليرة والدولار: ظروف، تصريف بسعرك الفعلي، وسعر صرف حي.**
+
 *An Android expense tracker for Syrian pounds and dollars: envelopes, real-rate exchange, live rates.*
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-D84A32.svg)](LICENSE)
@@ -35,9 +36,11 @@
 | [⬇️ Jeebty APK · ملف التطبيق](https://github.com/tareknahas85-star/jeebty/releases/latest) | From inside the app: Settings, then Updates · من جوا التطبيق: الإعدادات، بعدين التحديث |
 
 The app is a debug build for trying out. Each release page shows the file's SHA-256.
+
 التطبيق نسخة تجريبية (debug) للتجربة. بصفحة كل إصدار بتلاقي الـ SHA-256 تبع الملف.
 
 > **Keys:** sync uses a free Supabase project (the public key is already inside the app, sign-in is optional). Reading receipts by photo needs your own free Gemini key: add it in the app settings, it stays on your phone.
+>
 > **المفاتيح:** المزامنة بتستعمل مشروع Supabase مجاني (المفتاح العام موجود بالتطبيق، وتسجيل الدخول اختياري). قراءة الفاتورة بالصورة بدها مفتاح Gemini مجاني خاص فيك: حطو من إعدادات التطبيق، وبيضل على موبايلك.
 
 ---
