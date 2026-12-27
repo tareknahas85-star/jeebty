@@ -10,21 +10,25 @@
 </p>
 <!-- TANA-LAB-BRAND-V2-END -->
 
-# Jeebty (جيبتي)
+<div align="center">
 
-**An Android expense tracker for people who live between the Syrian pound and the dollar: envelopes, real-rate exchange, live rates.**
-**تطبيق أندرويد لمصاريفك بالليرة والدولار: ظروف، تصريف بسعرك الفعلي، وسعر صرف حي.**
+# Jeebty · جيبتي
+
+**مصاريفك بالليرة والدولار: ظروف، تصريف بسعرك الفعلي، وسعر صرف حي.**
+*An Android expense tracker for Syrian pounds and dollars: envelopes, real-rate exchange, live rates.*
+
+[![License: MIT](https://img.shields.io/badge/license-MIT-D84A32.svg)](LICENSE)
+[![Release](https://img.shields.io/github/v/release/tareknahas85-star/jeebty?color=D84A32)](https://github.com/tareknahas85-star/jeebty/releases/latest)
+
+[بالعربي](#arabic) &nbsp;·&nbsp; [English](#english) &nbsp;·&nbsp; [للمطورين · Development](#development)
 
 ![Jeebty poster](docs/Jeebty-poster.png)
 
-**[⬇️ Download latest APK](https://github.com/tareknahas85-star/jeebty/releases/latest)** &nbsp;|&nbsp; **[⬇️ حمّل آخر نسخة APK](https://github.com/tareknahas85-star/jeebty/releases/latest)**
+</div>
 
-[English](#in-english) &nbsp;·&nbsp; [بالعربي](#بالعربي)
+---
 
-> **Keys:** sync uses a free Supabase project (the public key is already inside the app, sign-in is optional). Reading receipts by photo needs your own free Gemini key: add it in the app settings, it stays on your phone.
-> **المفاتيح:** المزامنة بتستعمل مشروع Supabase مجاني (المفتاح العام موجود بالتطبيق، وتسجيل الدخول اختياري). قراءة الفاتورة بالصورة بدها مفتاح Gemini مجاني خاص فيك: حطو من إعدادات التطبيق، وبيضل على موبايلك.
-
-## Download · التحميل
+## ⚡ التحميل · Download
 
 | 📱 App · التطبيق | 🔄 Updates · التحديثات |
 |---|---|
@@ -33,51 +37,14 @@
 The app is a debug build for trying out. Each release page shows the file's SHA-256.
 التطبيق نسخة تجريبية (debug) للتجربة. بصفحة كل إصدار بتلاقي الـ SHA-256 تبع الملف.
 
----
-
-## In English
-
-Jeebty is an Android app that keeps your money in envelopes, in Syrian pounds and in dollars. You add your income, split it between envelopes (food, transport, rent and so on), and the app shows what is left in each one. It is in Arabic and English, and works without an account and without internet.
-
-### What it does
-
-- Envelopes with a monthly budget, one line per currency. Envelopes with the same name are shown in one row. Long-press an envelope to delete it
-- Currency exchange at your real rate: say how many dollars you exchanged and how many pounds you got, and the app remembers your rate
-- Live dollar rate from SYPNow, with sp-today as a backup. The app shows which source it used and when it was updated, and you can type your own rate
-- Add an expense by photo: the camera reads the receipt and lists the items (needs your own free Gemini key, added in the app settings)
-- Add an expense by voice, for example "paid 100 pounds for bread"
-- Reports for one month, 3 months, 6 months, a year, everything, or dates you pick
-- Debt book, fixed monthly expenses, income sources
-- Optional account (email and password) to sync between your phones, and a shared envelope for your family with an invite code
-- Export and import everything as Excel
-- Arabic or English, right to left or left to right
-- Update from inside the app (Settings, Updates): it checks the Releases page, downloads the new APK and starts the install
-
-### What you need
-
-- Android 7 or newer
-- Permissions: microphone (voice), camera (receipts), notifications, and internet. The app asks for each one only when you use it.
-
-### How to build it
-
-1. Copy `FxConfig.kt.example` to `FxConfig.kt` in `app/src/main/java/com/jeebty/app/data/`. The sp-today key in it is optional. This file is in `.gitignore` on purpose.
-2. Build:
-
-```bash
-gradle assembleDebug
-```
-
-The app file comes out at `app/build/outputs/apk/debug/app-debug.apk`. You need JDK 17 and the Android SDK. You can also let GitHub Actions check that it builds (`.github/workflows/build.yml`).
-
-### How it works
-
-The app is written in Kotlin with Jetpack Compose. Your data is stored on the phone in a Room database. If you sign in, a small sync copies your records to Supabase (last change wins), and the shared envelope uses its own tables with row-level security. Exchange rates come from public APIs. The English screens are made by replacing the Arabic text when it is drawn (`Tr.kt` and `TrDict.kt`), so any word that is not in the dictionary stays in Arabic.
-
-More details are in [docs/FEATURES.md](docs/FEATURES.md) and [docs/SPEC.md](docs/SPEC.md).
+> **Keys:** sync uses a free Supabase project (the public key is already inside the app, sign-in is optional). Reading receipts by photo needs your own free Gemini key: add it in the app settings, it stays on your phone.
+> **المفاتيح:** المزامنة بتستعمل مشروع Supabase مجاني (المفتاح العام موجود بالتطبيق، وتسجيل الدخول اختياري). قراءة الفاتورة بالصورة بدها مفتاح Gemini مجاني خاص فيك: حطو من إعدادات التطبيق، وبيضل على موبايلك.
 
 ---
 
-## بالعربي
+<a id="arabic"></a>
+
+## 🇸🇾 بالعربي
 
 جيبتي تطبيق أندرويد بيحطلك مصرياتك بظروف، بالليرة السورية وبالدولار. بتضيف دخلك، وبتوزعو عالظروف (أكل، مواصلات، إيجار وغيرها)، والتطبيق بيقلك قديش باقي بكل ظرف. بالعربي والإنكليزي، وبيشتغل بلا حساب وبلا نت.
 
@@ -100,7 +67,40 @@ More details are in [docs/FEATURES.md](docs/FEATURES.md) and [docs/SPEC.md](docs
 - أندرويد 7 أو أحدث
 - الصلاحيات: الميكروفون (للصوت)، والكاميرا (للفواتير)، والإشعارات، والإنترنت. التطبيق بيطلب كل وحدة بس لما تستعملها.
 
-### كيف بتبنيه
+---
+
+<a id="english"></a>
+
+## 🇬🇧 In English
+
+Jeebty is an Android app that keeps your money in envelopes, in Syrian pounds and in dollars. You add your income, split it between envelopes (food, transport, rent and so on), and the app shows what is left in each one. It is in Arabic and English, and works without an account and without internet.
+
+### What it does
+
+- Envelopes with a monthly budget, one line per currency. Envelopes with the same name are shown in one row. Long-press an envelope to delete it
+- Currency exchange at your real rate: say how many dollars you exchanged and how many pounds you got, and the app remembers your rate
+- Live dollar rate from SYPNow, with sp-today as a backup. The app shows which source it used and when it was updated, and you can type your own rate
+- Add an expense by photo: the camera reads the receipt and lists the items (needs your own free Gemini key, added in the app settings)
+- Add an expense by voice, for example "paid 100 pounds for bread"
+- Reports for one month, 3 months, 6 months, a year, everything, or dates you pick
+- Debt book, fixed monthly expenses, income sources
+- Optional account (email and password) to sync between your phones, and a shared envelope for your family with an invite code
+- Export and import everything as Excel
+- Arabic or English, right to left or left to right
+- Update from inside the app (Settings, Updates): it checks the Releases page, downloads the new APK and starts the install
+
+### What you need
+
+- Android 7 or newer
+- Permissions: microphone (voice), camera (receipts), notifications, and internet. The app asks for each one only when you use it.
+
+---
+
+<a id="development"></a>
+
+## Development · للمطورين
+
+### البناء · Build
 
 1. انسخ `FxConfig.kt.example` لـ `FxConfig.kt` بمجلد `app/src/main/java/com/jeebty/app/data/`. مفتاح sp-today اللي فيه اختياري. هالملف بـ `.gitignore` عن قصد.
 2. ابنيه:
@@ -111,18 +111,37 @@ gradle assembleDebug
 
 ملف التطبيق بيطلع بـ `app/build/outputs/apk/debug/app-debug.apk`. بتحتاج JDK 17 و Android SDK. وبتقدر تخلّي GitHub Actions يتأكد إنو البناء ماشي (`.github/workflows/build.yml`).
 
-### كيف بيشتغل
+*In English:*
+
+1. Copy `FxConfig.kt.example` to `FxConfig.kt` in `app/src/main/java/com/jeebty/app/data/`. The sp-today key in it is optional. This file is in `.gitignore` on purpose.
+2. Build:
+
+```bash
+gradle assembleDebug
+```
+
+The app file comes out at `app/build/outputs/apk/debug/app-debug.apk`. You need JDK 17 and the Android SDK. You can also let GitHub Actions check that it builds (`.github/workflows/build.yml`).
+
+### كيف بيشتغل · How it works
 
 التطبيق مكتوب بـ Kotlin مع Jetpack Compose. بياناتك بتنحفظ عالتلفون بقاعدة Room. إذا سجّلت دخول، مزامنة صغيرة بتنسخ سجلاتك لـ Supabase (آخر تعديل بيغلب)، والظرف المشترك إلو جداول خاصة فيو مع حماية عالصفوف. أسعار الصرف بتجي من واجهات عامة. الشاشات الإنكليزية بتنعمل بتبديل النص العربي وقت الرسم (`Tr.kt` و`TrDict.kt`)، فأي كلمة مو موجودة بالقاموس بتضل بالعربي.
 
 تفاصيل أكتر بـ [docs/FEATURES.md](docs/FEATURES.md) و[docs/SPEC.md](docs/SPEC.md).
 
-## Credits · الشكر
+The app is written in Kotlin with Jetpack Compose. Your data is stored on the phone in a Room database. If you sign in, a small sync copies your records to Supabase (last change wins), and the shared envelope uses its own tables with row-level security. Exchange rates come from public APIs. The English screens are made by replacing the Arabic text when it is drawn (`Tr.kt` and `TrDict.kt`), so any word that is not in the dictionary stays in Arabic.
 
-Made by Tarek Nahas and AI. · من شغل طارق نحاس والذكاء الاصطناعي.
+More details are in [docs/FEATURES.md](docs/FEATURES.md) and [docs/SPEC.md](docs/SPEC.md).
 
 ## Contribute · ساهم معنا
 
 Want to help? Read [CONTRIBUTING.md](CONTRIBUTING.md). Issues labelled [`good first issue`](../../labels/good%20first%20issue) are an easy start, and questions or ideas are welcome in [Discussions](../../discussions).
 
 بدك تساعد؟ اقرا [CONTRIBUTING.md](CONTRIBUTING.md). المهام اللي عليها [`good first issue`](../../labels/good%20first%20issue) بداية سهلة، وأي سؤال أو فكرة احكيها بـ [Discussions](../../discussions).
+
+## Credits · الشكر
+
+Made by Tarek Nahas and AI. · من شغل طارق نحاس والذكاء الاصطناعي.
+
+## License · الرخصة
+
+MIT © 2026 Tarek Nahas — see [LICENSE](LICENSE).
