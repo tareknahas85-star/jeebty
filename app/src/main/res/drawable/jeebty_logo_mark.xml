@@ -1,47 +1,36 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Jeebty logo used inside the app -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:aapt="http://schemas.android.com/aapt"
     android:width="44dp"
     android:height="44dp"
-    android:viewportWidth="108"
-    android:viewportHeight="108">
+    android:viewportWidth="80"
+    android:viewportHeight="80">
     <path
-        android:pathData="M26,2 H82 A24,24 0 0 1 106,26 V82 A24,24 0 0 1 82,106 H26 A24,24 0 0 1 2,82 V26 A24,24 0 0 1 26,2 Z"
-        android:strokeColor="#2A446E"
-        android:strokeWidth="2.5">
-        <aapt:attr name="android:fillColor">
-            <gradient
-                android:type="linear"
-                android:startX="0"
-                android:startY="0"
-                android:endX="108"
-                android:endY="108">
-                <item android:color="#0B192C" android:offset="0.0" />
-                <item android:color="#1B3054" android:offset="1.0" />
-            </gradient>
-        </aapt:attr>
-    </path>
+        android:pathData="M21,2 H59 A19,19 0 0 1 78,21 V59 A19,19 0 0 1 59,78 H21 A19,19 0 0 1 2,59 V21 A19,19 0 0 1 21,2 Z"
+        android:fillColor="#0B192C"
+        android:strokeColor="#F15A24"
+        android:strokeWidth="4" />
     <group
-        android:scaleX="0.94"
-        android:scaleY="0.94"
-        android:pivotX="54"
-        android:pivotY="54">
+        android:translateX="13"
+        android:translateY="13"
+        android:scaleX="1.125"
+        android:scaleY="1.125">
         <path
-            android:pathData="M79.5,44 V37 A9,9 0 0,0 70.5,28 H30.5 A9,9 0 0,0 21.5,37 V71 A9,9 0 0,0 30.5,80 H70.5 A9,9 0 0,0 79.5,71 V64"
-            android:strokeColor="#00B4D8"
-            android:strokeWidth="6.5"
+            android:pathData="M7 20h34v11c0 7-8 10-17 13C15 41 7 38 7 31z"
+            android:strokeColor="#FFFFFF"
+            android:strokeWidth="3"
             android:strokeLineCap="round"
             android:strokeLineJoin="round"
             android:fillColor="#00000000" />
         <path
-            android:pathData="M67.5,44 H83 A3.5,3.5 0 0,1 86.5,47.5 V60.5 A3.5,3.5 0 0,1 83,64 H67.5 A10,10 0 0,1 67.5,44 Z"
-            android:strokeColor="#00B4D8"
-            android:strokeWidth="6.5"
+            android:pathData="M7 27h34"
+            android:strokeColor="#FFFFFF"
+            android:strokeWidth="3"
             android:strokeLineCap="round"
             android:strokeLineJoin="round"
             android:fillColor="#00000000" />
         <path
-            android:pathData="M64.2,54 a4.8,4.8 0 1,0 9.6,0 a4.8,4.8 0 1,0 -9.6,0"
+            android:pathData="M18,9 a6,6 0 1,0 12,0 a6,6 0 1,0 -12,0 Z"
             android:fillColor="#F15A24" />
     </group>
 </vector>
