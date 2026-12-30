@@ -118,7 +118,7 @@ fun IncomeScreen(
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Column {
-                                    Text(tx.note.ifBlank { "دخل" }, fontFamily = BeirutiFont, fontWeight = FontWeight.Bold, fontSize = 20.sp, color = p.foreground)
+                                    Text(tx.note.ifBlank { "دخل" }, userText = true, fontFamily = BeirutiFont, fontWeight = FontWeight.Bold, fontSize = 20.sp, color = p.foreground)
                                     Text("وصل ${tx.date}", fontFamily = IbmPlexFont, fontSize = 12.sp, color = p.mutedForeground)
                                 }
                                 CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
@@ -146,7 +146,7 @@ fun IncomeScreen(
                             CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
                                 Text(listOfNotNull(if (poolUsdI > 0.005) LedgerUtils.formatMoney(poolUsdI, "USD") else null, if (poolSypI > 0.005) LedgerUtils.formatMoney(poolSypI, "SYP") else null).joinToString(" + "), fontFamily = BeirutiFont, fontWeight = FontWeight.ExtraBold, fontSize = 20.sp, color = p.primary)
                             }
-                            Text("— وزّعهم على الظروف", fontFamily = BeirutiFont, fontWeight = FontWeight.Bold, fontSize = 20.sp, color = p.primary)
+                            if (!Tr.isEn) Text("— وزّعهم على الظروف", fontFamily = BeirutiFont, fontWeight = FontWeight.Bold, fontSize = 20.sp, color = p.primary)
                         }
                         Spacer(Modifier.height(6.dp))
                         Text("توفير، مصروف، أو احتياط للشهر الجاي.", fontFamily = IbmPlexFont, fontSize = 12.sp, color = p.mutedForeground)
@@ -174,7 +174,7 @@ fun IncomeScreen(
             ) {
                 Text("مصاريف ثابتة تلقائية", fontFamily = BeirutiFont, fontWeight = FontWeight.Bold, fontSize = 23.sp, color = p.foreground)
                 IconButton(onClick = { onOpenModal(ModalKind.RULE) }) {
-                    Icon(JibtiIcons.Plus, contentDescription = "أضف مصروف ثابت", tint = p.teal, modifier = Modifier.size(20.dp))
+                    Icon(JibtiIcons.Plus, contentDescription = Tr.t("أضف مصروف ثابت"), tint = p.teal, modifier = Modifier.size(20.dp))
                 }
             }
         }

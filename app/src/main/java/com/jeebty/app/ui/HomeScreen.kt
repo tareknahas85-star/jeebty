@@ -418,7 +418,7 @@ fun HomeScreen(
                             fontSize = 12.sp,
                             color = if (state.prefs.sharedEnabled) p.teal else p.mutedForeground
                         )
-                        Icon(JibtiIcons.ChevronLeft, contentDescription = null, tint = p.mutedForeground, modifier = Modifier.size(15.dp))
+                        Icon(JibtiIcons.ChevronForward, contentDescription = null, tint = p.mutedForeground, modifier = Modifier.size(15.dp))
                     }
                 }
             }
@@ -432,7 +432,7 @@ fun HomeScreen(
                         Text("أول خطوة لراتب مرتّب", fontFamily = IbmPlexFont, fontWeight = FontWeight.SemiBold, fontSize = 14.sp, color = p.foreground)
                         Text("ضيف دخلك ووزّعه على ظروفك.", fontFamily = IbmPlexFont, fontSize = 12.sp, color = p.mutedForeground)
                     }
-                    Icon(JibtiIcons.ChevronLeft, contentDescription = "أضف أول دخل", tint = p.primary, modifier = Modifier.size(20.dp))
+                    Icon(JibtiIcons.ChevronForward, contentDescription = Tr.t("أضف أول دخل"), tint = p.primary, modifier = Modifier.size(20.dp))
                 }
             } else {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -446,7 +446,7 @@ fun HomeScreen(
                         Column {
                             shownTxs.forEachIndexed { idx, tx ->
                                 val title = if (tx.kind == "exchange") {
-                                    "تصريف" + (if (tx.note.isNotBlank()) " · ${tx.note}" else "")
+                                    Tr.t("تصريف") + (if (tx.note.isNotBlank()) " · ${tx.note}" else "")
                                 } else {
                                     tx.note.ifBlank { state.envelopes.firstOrNull { it.id == tx.envelopeId }?.name ?: "" }
                                 }
@@ -462,7 +462,7 @@ fun HomeScreen(
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
                                     Column(modifier = Modifier.weight(1f)) {
-                                        Text(title, fontFamily = IbmPlexFont, fontSize = 14.sp, color = p.foreground, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                        Text(title, fontFamily = IbmPlexFont, fontSize = 14.sp, color = p.foreground, maxLines = 1, overflow = TextOverflow.Ellipsis, userText = true)
                                         Text(
                                             text = "${tx.date} · ${when (tx.kind) { "income" -> "دخل"; "exchange" -> "تصريف"; else -> "مصروف" }}$rateNote",
                                             fontFamily = IbmPlexFont,
@@ -473,7 +473,7 @@ fun HomeScreen(
                                     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
                                         Text(
                                             text = if (tx.kind == "exchange") {
-                                                "${LedgerUtils.formatMoney(tx.amount, tx.currency)} ← ${LedgerUtils.formatMoney(tx.toAmount, LedgerUtils.otherCurrency(tx.currency))}"
+                                                "${LedgerUtils.formatMoney(tx.amount, tx.currency)} ${if (Tr.isEn) "→" else "←"} ${LedgerUtils.formatMoney(tx.toAmount, LedgerUtils.otherCurrency(tx.currency))}"
                                             } else {
                                                 "${if (tx.kind == "income") "+" else "−"}${LedgerUtils.formatMoney(tx.amount, tx.currency)}"
                                             },
@@ -529,7 +529,7 @@ private fun QuickActionButton(
                 border = BorderStroke(1.dp, p.border)
             ) {
                 Box(contentAlignment = Alignment.Center) {
-                    Icon(icon, contentDescription = label, tint = tint, modifier = Modifier.size(20.dp))
+                    Icon(icon, contentDescription = Tr.t(label), tint = tint, modifier = Modifier.size(20.dp))
                 }
             }
             if (showBadge) {
@@ -691,7 +691,7 @@ private fun EnvelopeDetailDialog(
                             onClick = onDismiss,
                             modifier = Modifier.size(34.dp).clip(CircleShape).background(p.secondary)
                         ) {
-                            Icon(JibtiIcons.Close, contentDescription = "إغلاق", tint = p.foreground, modifier = Modifier.size(18.dp))
+                            Icon(JibtiIcons.Close, contentDescription = Tr.t("إغلاق"), tint = p.foreground, modifier = Modifier.size(18.dp))
                         }
                     }
 
@@ -775,7 +775,7 @@ private fun EnvelopeDetailDialog(
                             shape = RoundedCornerShape(999.dp),
                             border = BorderStroke(1.dp, p.burgundy)
                         ) {
-                            Icon(JibtiIcons.Trash2, contentDescription = "احذف", tint = p.burgundy, modifier = Modifier.size(18.dp))
+                            Icon(JibtiIcons.Trash2, contentDescription = Tr.t("احذف"), tint = p.burgundy, modifier = Modifier.size(18.dp))
                         }
                     }
                 }

@@ -174,7 +174,7 @@ fun SettingsExtras(state: JeebtyUiState) {
                 ) {
                     Image(
                         painter = painterResource(R.drawable.jeebty_logo_mark),
-                        contentDescription = "جيبتي",
+                        contentDescription = Tr.t("جيبتي"),
                         modifier = Modifier.size(38.dp)
                     )
                     Column(modifier = Modifier.weight(1f)) {

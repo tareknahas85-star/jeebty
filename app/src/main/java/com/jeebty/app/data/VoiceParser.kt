@@ -88,6 +88,7 @@ object VoiceParser {
     fun parse(raw: String): VoiceResult? {
         val text = normalize(raw)
         if (text.isBlank()) return null
+        if (EnglishVoice.matches(text)) return EnglishVoice.parse(text)
         val tokens = text.split(Regex("\\s+")).filter { it.isNotBlank() }.toMutableList()
 
         var amount: Double? = null

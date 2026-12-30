@@ -81,7 +81,7 @@ fun SignInAccountModal(
                             Text(if (isSignUp) "حساب جيبتي جديد" else "تسجيل الدخول", fontFamily = BeirutiFont, fontWeight = FontWeight.Bold, fontSize = 23.sp, color = p.foreground)
                         }
                         IconButton(onClick = onDismiss, modifier = Modifier.size(34.dp).clip(CircleShape).background(p.secondary)) {
-                            Icon(JibtiIcons.Close, contentDescription = "إغلاق", tint = p.foreground, modifier = Modifier.size(18.dp))
+                            Icon(JibtiIcons.Close, contentDescription = Tr.t("إغلاق"), tint = p.foreground, modifier = Modifier.size(18.dp))
                         }
                     }
                     Text("بحسابك بتتزامن بياناتك بين أجهزتك وبتقدر تشارك ظرف مع شريكك.", fontFamily = IbmPlexFont, fontSize = 13.sp, color = p.mutedForeground)
@@ -145,7 +145,7 @@ fun FxRateModal(
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                         Text("سعر صرف الدولار", fontFamily = BeirutiFont, fontWeight = FontWeight.Bold, fontSize = 23.sp, color = p.foreground)
                         IconButton(onClick = onDismiss, modifier = Modifier.size(34.dp).clip(CircleShape).background(p.secondary)) {
-                            Icon(JibtiIcons.Close, contentDescription = "إغلاق", tint = p.foreground, modifier = Modifier.size(18.dp))
+                            Icon(JibtiIcons.Close, contentDescription = Tr.t("إغلاق"), tint = p.foreground, modifier = Modifier.size(18.dp))
                         }
                     }
                     OutlinedButton(

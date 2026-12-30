@@ -133,11 +133,11 @@ The app file comes out at `app/build/outputs/apk/debug/app-debug.apk`. You need 
 
 ### كيف بيشتغل · How it works
 
-التطبيق مكتوب بـ Kotlin مع Jetpack Compose. بياناتك بتنحفظ عالتلفون بقاعدة Room. إذا سجّلت دخول، مزامنة صغيرة بتنسخ سجلاتك لـ Supabase (آخر تعديل بيغلب)، والظرف المشترك إلو جداول خاصة فيو مع حماية عالصفوف. أسعار الصرف بتجي من واجهات عامة. الشاشات الإنكليزية بتنعمل بتبديل النص العربي وقت الرسم (`Tr.kt` و`TrDict.kt`)، فأي كلمة مو موجودة بالقاموس بتضل بالعربي.
+التطبيق مكتوب بـ Kotlin مع Jetpack Compose. بياناتك بتنحفظ عالتلفون بقاعدة Room. إذا سجّلت دخول، مزامنة صغيرة بتنسخ سجلاتك لـ Supabase (آخر تعديل بيغلب)، والظرف المشترك إلو جداول خاصة فيو مع حماية عالصفوف. أسعار الصرف بتجي من واجهات عامة. الشاشات الإنكليزية بتنعمل بتبديل النص العربي وقت الرسم (`Tr.kt` و`TrDict.kt`)، واختبار `TranslationTest` بيفشل إذا في نص بالشاشات بلا ترجمة.
 
 تفاصيل أكتر بـ [docs/FEATURES.md](docs/FEATURES.md) و[docs/SPEC.md](docs/SPEC.md).
 
-The app is written in Kotlin with Jetpack Compose. Your data is stored on the phone in a Room database. If you sign in, a small sync copies your records to Supabase (last change wins), and the shared envelope uses its own tables with row-level security. Exchange rates come from public APIs. The English screens are made by replacing the Arabic text when it is drawn (`Tr.kt` and `TrDict.kt`), so any word that is not in the dictionary stays in Arabic.
+The app is written in Kotlin with Jetpack Compose. Your data is stored on the phone in a Room database. If you sign in, a small sync copies your records to Supabase (last change wins), and the shared envelope uses its own tables with row-level security. Exchange rates come from public APIs. The English screens are made by replacing the Arabic text when it is drawn (`Tr.kt` and `TrDict.kt`), and `TranslationTest` fails if any screen text has no English.
 
 More details are in [docs/FEATURES.md](docs/FEATURES.md) and [docs/SPEC.md](docs/SPEC.md).
 

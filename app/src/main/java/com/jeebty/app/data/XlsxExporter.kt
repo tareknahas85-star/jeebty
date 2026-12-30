@@ -37,7 +37,7 @@ object XlsxExporter {
                 putExtra(Intent.EXTRA_STREAM, uri)
                 addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
             }
-            val chooser = Intent.createChooser(shareIntent, "تصدير نسخة جيبتي Excel").apply {
+            val chooser = Intent.createChooser(shareIntent, com.jeebty.app.ui.Tr.t("تصدير نسخة جيبتي Excel")).apply {
                 addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             }
             context.startActivity(chooser)

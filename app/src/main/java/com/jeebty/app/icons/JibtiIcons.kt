@@ -92,6 +92,9 @@ object JibtiIcons {
         lucideIcon("transfer", listOf("M8 3 4 7l4 4", "M4 7h16", "m16 21 4-4-4-4", "M20 17H4"))
     }
     val ArrowLeft by lazy { lucideIcon("arrow-left", listOf("m12 19-7-7 7-7", "M19 12H5")) }
+    val ChevronRight by lazy { lucideIcon("chevron-right", listOf("m9 18 6-6-6-6")) }
+    /** سهم «كمّل»: لليسار بالعربي ولليمين بالإنكليزي. */
+    val ChevronForward get() = if (com.jeebty.app.ui.Tr.isEn) ChevronRight else ChevronLeft
     val ChevronLeft by lazy { lucideIcon("chevron-left", listOf("m15 18-6-6 6-6")) }
     val Close by lazy { lucideIcon("x", listOf("M18 6 6 18", "m6 6 12 12")) }
     val Check by lazy { lucideIcon("check", listOf("M20 6 9 17l-5-5")) }

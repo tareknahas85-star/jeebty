@@ -169,7 +169,7 @@ fun SettingsScreen(
                                 border = BorderStroke(1.dp, p.teal)
                             ) {
                                 Box(contentAlignment = Alignment.Center) {
-                                    Icon(JibtiIcons.Check, contentDescription = "حفظ", tint = p.teal, modifier = Modifier.size(18.dp))
+                                    Icon(JibtiIcons.Check, contentDescription = Tr.t("حفظ"), tint = p.teal, modifier = Modifier.size(18.dp))
                                 }
                             }
                         }
@@ -286,7 +286,7 @@ fun SettingsScreen(
                                     fontSize = 12.sp,
                                     color = if (state.prefs.sharedEnabled) p.teal else p.mutedForeground
                                 )
-                                Icon(JibtiIcons.ChevronLeft, contentDescription = null, tint = p.mutedForeground, modifier = Modifier.size(16.dp))
+                                Icon(JibtiIcons.ChevronForward, contentDescription = null, tint = p.mutedForeground, modifier = Modifier.size(16.dp))
                             }
                         }
                     )

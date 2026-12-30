@@ -166,7 +166,7 @@ fun SharedScreen(
                             cm.setPrimaryClip(ClipData.newPlainText("invite", shared.inviteCode))
                             onCopiedToast()
                         }) {
-                            Icon(JibtiIcons.Copy, contentDescription = "نسخ رمز الدعوة", tint = p.primary, modifier = Modifier.size(18.dp))
+                            Icon(JibtiIcons.Copy, contentDescription = Tr.t("نسخ رمز الدعوة"), tint = p.primary, modifier = Modifier.size(18.dp))
                         }
                     }
                 }

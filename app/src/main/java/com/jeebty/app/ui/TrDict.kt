@@ -93,7 +93,7 @@ object TrDict {
         "نسخة احتياطية" to "Backup", "الميزانية الشهرية بالدولار" to "Monthly budget (USD)",
         "حفظ الميزانية" to "Save budget", "حفظ السعر" to "Save rate", "صرّفت عملة" to "Exchange currency",
         "صرّفت عملة؟" to "Exchanged currency?", "تحويل بين الظروف" to "Transfer between envelopes",
-        "نفّذ التصريف" to "Run exchange", "إلى ظرف" to "To envelope", "من ظرف" to "From envelope",
+        "نفّذ التصريف" to "Save exchange", "إلى ظرف" to "To envelope", "من ظرف" to "From envelope",
         "رمز الدعوة" to "Invite code", "انضمام للظرف" to "Join envelope", "الظرف المشترك" to "Shared envelope",
         "ظرف العيلة" to "Family envelope", "ظرف مشترك مع العيلة" to "Shared family envelope",
         "إنشاء ظرف للعيلة" to "Create family envelope", "تفعيل الظرف المشترك" to "Enable shared envelope",
@@ -126,7 +126,7 @@ object TrDict {
         "عندي حساب؟ سجّل دخول" to "Have an account? Sign in", "ما عندي حساب؟ أنشئ حساب" to "No account? Create one",
         "اسم الشريك (اختياري)" to "Partner name (optional)", "أو انضم برمز دعوة" to "Or join with an invite code",
         "جيبتك، على كيفك" to "Your pocket, your way", "على كيفك" to "Your way",
-        "وين راحت المصاري" to "Where did the money go", "فيك تصرف اليوم" to "You can spend today",
+        "وين راحت المصاري" to "Where the money went", "فيك تصرف اليوم" to "You can spend today",
         "إجمالي هالشهر" to "This month total", "الأسعار استرشادية" to "Rates are indicative",
         "الميزانية" to "Budget", "الباقي" to "Left", "مدفوع" to "spent", "ثانية" to "sec",
         "نسخ رمز الدعوة" to "Copy invite code", "اننسخ رمز الدعوة" to "Invite code copied",
@@ -138,11 +138,46 @@ object TrDict {
         "انسجّل الدين" to "Debt recorded", "انعلّم الدين كمسدّد" to "Debt marked as paid",
         "ما في اتصال بالإنترنت" to "No internet connection", "بدون نت · عملياتك بتنحفظ على الجهاز" to "Offline · your actions are saved on the device",
         "انتهت الجلسة، سجّل دخولك من جديد" to "Session expired, sign in again",
-        "تعذّرت المزامنة: تأكد من الإنترنت" to "Sync failed: check your internet"
+        "تعذّرت المزامنة: تأكد من الإنترنت" to "Sync failed: check your internet",
+        "علي" to "I owe", "دين" to "Debt", "دفعت" to "Mark paid", "وفّرت" to "Saved", "وصلك" to "To allocate:", "بالدولار" to "in dollars",
+        "أول خطوة لراتب مرتّب" to "First step to an organized salary", "المبلغ يلي صرّفتو" to "Amount exchanged", "بعملة" to "Currency",
+        "من وين" to "From", "لوين" to "To", "مثال: صحة أو سفر" to "e.g. health or travel", "مثال: 155" to "e.g. 155", "مثال: 110" to "e.g. 110",
+        "مثال: طارق" to "e.g. Alex", "مثال: إيجار أو نت" to "e.g. rent or internet", "راتب، عمل حر..." to "Salary, freelance...",
+        "تاريخ الاستحقاق" to "Due date", "تاريخ الاستحقاق (YYYY-MM-DD)" to "Due date (YYYY-MM-DD)", "يوم الدفع بالشهر (1-31)" to "Payment day of the month (1-31)",
+        "سعر السوق · دمشق (ل.س جديدة لكل 1$)" to "Market rate · Damascus (new SYP per 1$)", "تحديث مباشر من SYPNow" to "Live update from SYPNow",
+        "رمز دعوة الشريك" to "Partner invite code", "اسم عضو العيلة" to "Family member's name", "العربية" to "العربية", "ع/E" to "ع/E",
+        "ما في فاتورة أو تسجيل بالانتظار." to "No receipts or recordings waiting.", "بالانتظار" to "Waiting", "صورة الفاتورة" to "Receipt photo",
+        "تشغيل التسجيل" to "Play recording", "إيقاف التسجيل" to "Stop recording", "قرأنا الفاتورة" to "Receipt read", "قرأنا التسجيل" to "Recording read",
+        "ما قدرنا نقرأ مبلغ واضح؛ أدخله يدويًا عند المراجعة." to "Couldn't read a clear amount; enter it yourself when reviewing.",
+        "سجّل دخولك لتتزامن بياناتك بين أجهزتك وتشارك ظرف مع شريكك." to "Sign in to sync across your devices and share an envelope with your partner.",
+        "فاتورة" to "Receipt", "تصدير نسخة جيبتي Excel" to "Export Jeebty Excel backup", "جيبتي · تنبيه السعر" to "Jeebty · Rate alert",
+        "تعذّر التحليل. الصورة غير مقروءة؛ فيك تعيد المحاولة." to "Analysis failed. The photo can't be read; you can try again.",
+        "تعذّر التحليل. الملف مو صورة صالحة؛ فيك تعيد المحاولة." to "Analysis failed. This file isn't a valid image; you can try again.",
+        "تعذّر التحليل. التسجيل غير موجود؛ فيك تعيد المحاولة." to "Analysis failed. The recording is missing; you can try again.",
+        "محاولات كتيرة، جرّب بعد شوي" to "Too many attempts, try again later", "لازم تأكيد البريد - فعّل الدخول المباشر بسوبابيس" to "Email confirmation is required",
+        "تم السماح بالتنبيهات أثناء فتح التطبيق" to "Alerts allowed while the app is open", "ما تم السماح بالتنبيهات" to "Alerts weren't allowed",
+        "تعذّر فتح الكاميرا" to "Couldn't open the camera", "أدخل سعر سوق صحيح أكبر من صفر" to "Enter a valid market rate above zero",
+        "انحفظ سعر الصرف" to "Exchange rate saved", "اختار ظرف بنفس العملة" to "Pick an envelope in the same currency",
+        "توزّع المبلغ على الظرف" to "Added to the envelope", "اختار ظرفين مختلفين" to "Pick two different envelopes",
+        "التحويل بين ظروف بنفس العملة. للعملة التانية استعمل «صرّفت»" to "Transfers need the same currency. For another currency, use Exchange",
+        "انحوّل المبلغ بين الظروف" to "Moved between envelopes", "اكتب كم استلمت بالعملة التانية أو سعر الصرف" to "Enter what you received or the exchange rate",
+        "اختار مصدر ووجهة بالعملات الصحيحة" to "Pick a source and destination in the right currencies", "انضاف المصروف الثابت" to "Fixed expense added",
+        "اكتب اسم الشخص" to "Enter the person's name", "اكتب اسم مصدر الدخل" to "Enter the income source",
+        "اختار ظرف بنفس عملة المصروف" to "Pick an envelope in the expense's currency", "أدخل سعر صرف صحيح أكبر من صفر" to "Enter a valid exchange rate above zero",
+        "اكتب البريد وكلمة سر (6 أحرف على الأقل)" to "Enter your email and a password (min 6 characters)", "انضمّت بيانات الجهاز لحسابك" to "Device data added to your account",
+        "سجّل دخولك أول لتنشئ ظرف مشترك" to "Sign in first to create a shared envelope", "سجّل دخولك أول لتنضم لظرف مشترك" to "Sign in first to join a shared envelope",
+        "بس صاحب الظرف بيعدّل الميزانية" to "Only the envelope owner can change the budget", "انضاف المصروف للظرف المشترك" to "Expense added to the shared envelope",
+        "انحفظت الفاتورة للمراجعة" to "Receipt saved for review", "انحفظ التسجيل للمراجعة" to "Recording saved for review", "تم تحليل الملف للمراجعة" to "File analyzed, ready to review",
+        "ما في أصناف واضحة؛ استعمل «أضف كمجموع»." to "No clear items; add it as a total instead.",
+        "خدمة التعرّف على الصوت مو متوفرة على هالجهاز" to "Speech recognition isn't available on this device", "الصوت بحاجة نت هلأ" to "Voice needs internet right now",
+        "تعذّر التعرّف على الصوت" to "Couldn't recognize the speech", "تعذّر تشغيل الميكروفون" to "Couldn't start the microphone",
+        "ملف التسجيل غير موجود" to "Recording file is missing", "تعذّر تشغيل التسجيل" to "Couldn't play the recording",
+        "تم تصدير ملف Excel" to "Excel file exported", "تعذّر تصدير الملف" to "Couldn't export the file",
+        "رجعت بيانات النسخة الاحتياطية" to "Backup restored", "الملف مو نسخة جيبتي صالحة" to "This isn't a valid Jeebty backup"
     )
 
     val parts: Map<String, String> = mapOf(
-        "هالشهر" to "this month", "تجاوزت الدخل بـ" to "Over income by", "قرب يخلص" to "Almost out", " من " to " of ",
+        "هالشهر" to "this month", "تجاوزت الدخل بـ" to "Over income by", "قرب يخلص" to "Almost out", 
         "طلعات" to "Outings", "توفير" to "Savings", "كل الفترة" to "all time", "آخر 3 شهور" to "last 3 months", "آخر 6 شهور" to "last 6 months", "آخر سنة" to "last year",
         "وزّع" to "Allocate", "فيك" to "You can",
         "حذف ظرف" to "Delete envelope", "اضغط مطوّلاً على ظرف لحذفه" to "Long-press an envelope to delete it",
@@ -154,7 +189,7 @@ object TrDict {
         "صرفت" to "Spent", "عن الفترة السابقة" to "vs previous period", "مدفوع" to "spent",
         "ديون مفتوحة" to "open debts", "أصناف" to "items", "مصادر" to "sources",
         "الباقي" to "left", "كل شهر يوم" to "Every month, day",
-        "موعده" to "Due", "وصل" to "Receipt", "دخل غير موزّع" to "Unallocated income",
+        "موعده" to "Due", "وصل" to "Received", "دخل غير موزّع" to "Unallocated income",
         "تسجيل صوتي" to "Voice note", "ثانية" to "sec",
         "أهلاً" to "Hi", "متزامن مع حسابك" to "Synced with your account",
         "تمت المزامنة" to "Sync complete", 
@@ -192,6 +227,26 @@ object TrDict {
         "الكود غير صحيح" to "Invalid code", "أدخل رمز دعوة صحيح" to "Enter a valid invite code",
         "اسمح بالميكروفون للتسجيل الصوتي" to "Allow the microphone for voice entry",
         "ما سمعت شي واضح، جرّب مرة تانية" to "Didn't hear anything clear, try again",
-        "انضمّيت للظرف المشترك" to "Joined the shared envelope", "صار الظرف جاهز، ابعت الكود لشريكك" to "Envelope ready, send the code to your partner"
+        "انضمّيت للظرف المشترك" to "Joined the shared envelope", "صار الظرف جاهز، ابعت الكود لشريكك" to "Envelope ready, send the code to your partner",
+        "قرأنا" to "Read:", "مسدّد" to "Paid", "مفتوح" to "Open", "انسجّل دخل" to "Income recorded:", "رصيد ظرف" to "envelope", "ناقص" to "is short", "ما فهمت المبلغ من:" to "Couldn't find the amount in:",
+        "صرفك على" to "Spending on", "زاد" to "is up", "نزل" to "is down", "طلع" to "is up", "من دخلك" to "of your income",
+        "باقي معك" to "You have left:", "راجع توزيع ظروفك." to "Review your envelopes.", "خلال آخر شهر" to "over the last month",
+        "الفترة المختارة" to "selected period", "كم استلمت فعلياً" to "Amount received", "دخل" to "Income", "مصروف" to "Expense", "تصريف" to "Exchange",
+        "عن سعر النشرة" to "Compared with the market rate", "ربحت" to "you gained", "خسرت" to "you lost",
+        "أضف الأصناف" to "Add the items", "الميزانية" to "Budget", "المبلغ" to "Amount", "دولار" to "USD", "ليرة" to "SYP",
+        "رفع" to "uploaded", "نزّل" to "downloaded", "متزامن مع حسابك" to "Synced with your account", "محفوظ على الجهاز" to "Saved on device", "جاري المزامنة…" to "Syncing…",
+        "أكل" to "Food", "مواصلات" to "Transport", "إيجار" to "Rent", "طوارئ" to "Emergency", "فواتير" to "Bills", "أخرى" to "Other", "مشترك" to "Shared",
+        "ظرف العيلة" to "Family envelope", "فاتورة مصوّرة" to "Photographed receipt", "فاتورة" to "Receipt",
+        "البريد أو كلمة السر غلط" to "Wrong email or password", "محاولات كتيرة، جرّب بعد شوي" to "Too many attempts, try again later"
     )
+
+    private const val AR = "[\\u0621-\\u065F\\u066E-\\u06D3]"
+
+    /** كلمات كاملة بس (الأطول أول)، حتى ما تنترجم قطعة من نص كلمة متل «توزّع». */
+    private val partsRe by lazy {
+        Regex("(?<!$AR)(?:" + parts.keys.sortedByDescending { it.length }.joinToString("|") { Regex.escape(it) } + ")(?!$AR)")
+    }
+
+    fun toEnglish(s: String): String =
+        exact[s] ?: partsRe.replace(s) { parts.getValue(it.value) }.replace('؟', '?').replace("،", ",")
 }

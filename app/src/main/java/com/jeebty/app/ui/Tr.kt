@@ -18,6 +18,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.TextUnit
+import java.util.Locale
 
 /** طبقة ترجمة بسيطة: الواجهة مكتوبة بالعربي، وبالإنكليزي منبدّل النص وقت العرض. */
 object Tr {
@@ -35,19 +36,13 @@ object Tr {
         ctx.getSharedPreferences("jeebty_ui", Context.MODE_PRIVATE).edit().putString("lang", l).apply()
     }
 
-    private val sortedParts: List<Pair<String, String>> by lazy {
-        TrDict.parts.toList().sortedByDescending { it.first.length }
-    }
+    fun t(s: String): String = if (isEn) TrDict.toEnglish(s) else s
 
-    fun t(s: String): String {
-        if (lang != "en" || s.isEmpty()) return s
-        TrDict.exact[s]?.let { return it }
-        var r = s
-        for ((ar, en) in sortedParts) {
-            if (r.contains(ar)) r = r.replace(ar, en)
-        }
-        return r
-    }
+    /** لنص كتبه المستخدم: منترجم بس إذا كان كله اسم جاهز (متل «أكل»)، وما منلعب بكلماته. */
+    fun user(s: String): String = if (isEn) TrDict.exact[s] ?: s else s
+
+    /** لغة التواريخ والأوقات حسب لغة الواجهة. */
+    val locale: Locale get() = if (isEn) Locale.ENGLISH else Locale("ar", "SY")
 }
 
 /** يغطي Text الخاصة بـ material3 داخل حزمة ui: نفس التوقيع لكن مع ترجمة. */
@@ -69,10 +64,11 @@ fun Text(
     maxLines: Int = Int.MAX_VALUE,
     minLines: Int = 1,
     onTextLayout: (TextLayoutResult) -> Unit = {},
-    style: TextStyle = LocalTextStyle.current
+    style: TextStyle = LocalTextStyle.current,
+    userText: Boolean = false
 ) {
     androidx.compose.material3.Text(
-        text = Tr.t(text), modifier = modifier, color = color, fontSize = fontSize,
+        text = if (userText) Tr.user(text) else Tr.t(text), modifier = modifier, color = color, fontSize = fontSize,
         fontStyle = fontStyle, fontWeight = fontWeight, fontFamily = fontFamily,
         letterSpacing = letterSpacing, textDecoration = textDecoration, textAlign = textAlign,
         lineHeight = lineHeight, overflow = overflow, softWrap = softWrap, maxLines = maxLines,

@@ -168,7 +168,7 @@ fun <T> StyledDropdown(
                 modifier = Modifier.weight(1f)
             )
             Icon(
-                imageVector = JibtiIcons.ChevronLeft,
+                imageVector = JibtiIcons.ChevronForward,
                 contentDescription = null,
                 tint = p.mutedForeground,
                 modifier = Modifier.size(16.dp)
@@ -437,7 +437,7 @@ fun JeebtyHeader(
             ) {
                 Image(
                     painter = painterResource(R.drawable.jeebty_logo_mark),
-                    contentDescription = "جيبتي",
+                    contentDescription = Tr.t("جيبتي"),
                     modifier = Modifier.size(34.dp)
                 )
                 Text(
@@ -525,7 +525,7 @@ fun JeebtyHeader(
                 Box(contentAlignment = Alignment.Center) {
                     Icon(
                         imageVector = JibtiIcons.Settings,
-                        contentDescription = "الإعدادات",
+                        contentDescription = Tr.t("الإعدادات"),
                         tint = if (isSettings) p.primary else p.mutedForeground,
                         modifier = Modifier.size(17.dp)
                     )
@@ -601,7 +601,7 @@ fun JeebtyBottomDock(
             Box(contentAlignment = Alignment.Center) {
                 Icon(
                     imageVector = if (isRecording) JibtiIcons.Square else JibtiIcons.Plus,
-                    contentDescription = if (isRecording) "إيقاف التسجيل" else "إضافة سريعة",
+                    contentDescription = Tr.t(if (isRecording) "إيقاف التسجيل" else "إضافة سريعة"),
                     tint = Color.White,
                     modifier = Modifier.size(24.dp)
                 )
@@ -628,7 +628,7 @@ private fun RowScope.BottomNavItem(
     ) {
         Icon(
             imageVector = tab.icon,
-            contentDescription = tab.label,
+            contentDescription = Tr.t(tab.label),
             tint = if (active) p.primary else p.mutedForeground,
             modifier = Modifier.size(20.dp)
         )
@@ -700,7 +700,7 @@ fun QuickAddSheet(
                             onClick = onDismiss,
                             modifier = Modifier.size(34.dp).clip(CircleShape).background(p.secondary)
                         ) {
-                            Icon(JibtiIcons.Close, contentDescription = "إغلاق", tint = p.foreground, modifier = Modifier.size(18.dp))
+                            Icon(JibtiIcons.Close, contentDescription = Tr.t("إغلاق"), tint = p.foreground, modifier = Modifier.size(18.dp))
                         }
                     }
 

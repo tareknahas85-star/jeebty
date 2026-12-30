@@ -114,7 +114,7 @@ private fun JeebtyRoot(
         vm.showToast(if (granted) "تم السماح بالتنبيهات أثناء فتح التطبيق" else "ما تم السماح بالتنبيهات")
     }
 
-    val currentMonthAr = remember { LedgerUtils.formatArabicMonthYear(LedgerUtils.currentMonthKey()) }
+    val currentMonthAr = remember(Tr.lang) { LedgerUtils.formatArabicMonthYear(LedgerUtils.currentMonthKey()) }
     val openDebtsCount = remember(state.debts) { state.debts.count { !it.paid } }
 
     val (title, subtitle) = when (route) {

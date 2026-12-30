@@ -16,6 +16,7 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.jeebty.app.data.*
+import com.jeebty.app.ui.Tr
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.*
@@ -236,12 +237,12 @@ class JeebtyViewModel(application: Application) : AndroidViewModel(application) 
         val nm = ctx.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         val chId = "jeebty_fx_alerts"
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            nm.createNotificationChannel(NotificationChannel(chId, "تنبيهات سعر الدولار", NotificationManager.IMPORTANCE_DEFAULT))
+            nm.createNotificationChannel(NotificationChannel(chId, Tr.t("تنبيهات سعر الدولار"), NotificationManager.IMPORTANCE_DEFAULT))
         }
         val notif = NotificationCompat.Builder(ctx, chId)
             .setSmallIcon(android.R.drawable.ic_dialog_info)
-            .setContentTitle("جيبتي · تنبيه السعر")
-            .setContentText(msg)
+            .setContentTitle(Tr.t("جيبتي · تنبيه السعر"))
+            .setContentText(Tr.t(msg))
             .setAutoCancel(true)
             .build()
         nm.notify(1001, notif)
@@ -818,7 +819,7 @@ class JeebtyViewModel(application: Application) : AndroidViewModel(application) 
             })
             val intent = android.content.Intent(android.speech.RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
                 putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE_MODEL, android.speech.RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
-                putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE, "ar-SY")
+                putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE, if (Tr.isEn) "en-US" else "ar-SY")
                 putExtra(android.speech.RecognizerIntent.EXTRA_PARTIAL_RESULTS, false)
             }
             recognizer = sr

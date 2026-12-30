@@ -3,6 +3,7 @@ package com.jeebty.app.viewmodel
 import com.jeebty.app.data.EnvelopeEntity
 import com.jeebty.app.data.RuleEntity
 import com.jeebty.app.data.TransactionEntity
+import com.jeebty.app.ui.Tr
 import java.text.NumberFormat
 import java.text.SimpleDateFormat
 import java.util.Calendar
@@ -87,7 +88,7 @@ object LedgerUtils {
             set(Calendar.MONTH, m - 1)
             set(Calendar.DAY_OF_MONTH, 15)
         }
-        val sdf = SimpleDateFormat("LLLL yyyy", Locale("ar", "SY"))
+        val sdf = SimpleDateFormat("LLLL yyyy", Tr.locale)
         return sdf.format(cal.time)
     }
 
@@ -100,13 +101,13 @@ object LedgerUtils {
             set(Calendar.MONTH, m - 1)
             set(Calendar.DAY_OF_MONTH, 15)
         }
-        return SimpleDateFormat("LLLL", Locale("ar", "SY")).format(cal.time)
+        return SimpleDateFormat("LLLL", Tr.locale).format(cal.time)
     }
 
     fun formatTimeAr(isoTimestamp: String?): String {
         return try {
             val instant = if (!isoTimestamp.isNullOrBlank()) java.time.Instant.parse(isoTimestamp) else java.time.Instant.now()
-            val sdf = SimpleDateFormat("hh:mm a", Locale("ar", "SY"))
+            val sdf = SimpleDateFormat("hh:mm a", Tr.locale)
             sdf.format(Date.from(instant))
         } catch (_: Exception) {
             SimpleDateFormat("hh:mm", Locale.US).format(Date())

@@ -196,7 +196,7 @@ fun TransactionModal(
                             onClick = onDismiss,
                             modifier = Modifier.size(34.dp).clip(CircleShape).background(p.secondary)
                         ) {
-                            Icon(JibtiIcons.Close, contentDescription = "إغلاق", tint = p.foreground, modifier = Modifier.size(18.dp))
+                            Icon(JibtiIcons.Close, contentDescription = Tr.t("إغلاق"), tint = p.foreground, modifier = Modifier.size(18.dp))
                         }
                     }
 

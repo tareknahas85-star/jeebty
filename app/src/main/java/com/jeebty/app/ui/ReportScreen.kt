@@ -49,7 +49,7 @@ fun ReportScreen(
     val curr = state.displayCurrency
     val fallbackFx = state.prefs.fxMarket ?: 0.0
     val currentMonth = remember { LedgerUtils.currentMonthKey() }
-    val monthOptions = remember(currentMonth) {
+    val monthOptions = remember(currentMonth, Tr.lang) {
         LedgerUtils.lastNMonths(60, currentMonth).map { it to LedgerUtils.formatArabicMonthYear(it) }
     }
     // الفترة المختارة: 1 / 3 / 6 / 12 شهر، أو all، أو custom
@@ -99,7 +99,7 @@ fun ReportScreen(
             Triple(EnvelopeEntity(ids.first(), nm, kd, 0.0, ""), spent, prev)
         }
     }
-    val changed = remember(breakdown) { breakdown.filter { it.third > 0 && it.second != it.third } }
+    val changed = remember(breakdown) { breakdown.filter { it.third > 0 && abs((it.second - it.third) / it.third * 100.0).roundToInt() > 0 } }
     val chartColors = listOf(p.teal, p.primary, p.gold, Color(0xFF6366F1), Color(0xFF34D399), p.mutedForeground)
 
     LazyColumn(
@@ -161,7 +161,7 @@ fun ReportScreen(
                         )
                     }
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp), modifier = Modifier.padding(bottom = 8.dp)) {
-                        Text("من", fontFamily = BeirutiFont, fontSize = 20.sp, color = p.heroForeground.copy(alpha = 0.6f))
+                        Text(if (Tr.isEn) "of" else "من", fontFamily = BeirutiFont, fontSize = 20.sp, color = p.heroForeground.copy(alpha = 0.6f))
                         CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
                             Text(
                                 LedgerUtils.formatCompactMoney(summary.income, curr),

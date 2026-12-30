@@ -148,7 +148,7 @@ fun ScanScreen(
                                 if (bmp != null) {
                                     Image(
                                         bitmap = bmp,
-                                        contentDescription = "صورة الفاتورة",
+                                        contentDescription = Tr.t("صورة الفاتورة"),
                                         contentScale = ContentScale.Crop,
                                         modifier = Modifier.size(64.dp).clip(RoundedCornerShape(12.dp))
                                     )
@@ -167,7 +167,7 @@ fun ScanScreen(
                                     Box(contentAlignment = Alignment.Center) {
                                         Icon(
                                             imageVector = if (isPlaying) JibtiIcons.Square else JibtiIcons.Play,
-                                            contentDescription = if (isPlaying) "إيقاف" else "تشغيل التسجيل",
+                                            contentDescription = Tr.t(if (isPlaying) "إيقاف" else "تشغيل التسجيل"),
                                             tint = if (isPlaying) p.heroForeground else p.primary,
                                             modifier = Modifier.size(20.dp)
                                         )
@@ -217,7 +217,7 @@ fun ScanScreen(
                             }
 
                             IconButton(onClick = { onDeleteJob(job.id) }) {
-                                Icon(JibtiIcons.Trash2, contentDescription = "حذف الملف", tint = p.mutedForeground, modifier = Modifier.size(18.dp))
+                                Icon(JibtiIcons.Trash2, contentDescription = Tr.t("حذف الملف"), tint = p.mutedForeground, modifier = Modifier.size(18.dp))
                             }
                         }
 
