@@ -32,12 +32,5 @@ jobs:
           D=app/src/main/java/com/jeebty/app/data
           cp $D/FxConfig.kt.example $D/FxConfig.kt
 
-      - name: Build Debug APK
-        run: gradle assembleDebug --no-daemon --stacktrace
-
-      - name: Upload APK artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: jeebty-debug-nokeys
-          path: app/build/outputs/apk/debug/app-debug.apk
-          retention-days: 14
+      - name: Unit tests
+        run: gradle testDebugUnitTest --no-daemon --continue

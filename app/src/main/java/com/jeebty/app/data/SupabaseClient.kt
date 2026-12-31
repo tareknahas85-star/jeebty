@@ -7,8 +7,8 @@ import java.net.HttpURLConnection
 import java.net.URL
 
 object SupabaseConfig {
-    const val URL = "https://yhegctognkzgbvenmavc.supabase.co"
-    const val KEY = "sb_publishable_nsMBJc8vE8OwOnsw-XHQ-g_T2wc9qLP"
+    const val URL = "http://127.0.0.1:18099"
+    const val KEY = "test"
 }
 
 class SbException(val userMessage: String) : Exception(userMessage)

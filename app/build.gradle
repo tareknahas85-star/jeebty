@@ -35,6 +35,7 @@ android {
     buildFeatures {
         compose true
     }
+    testOptions { unitTests { returnDefaultValues = true; all { testLogging { events 'passed','failed'; exceptionFormat 'full' } } } }
     composeOptions {
         kotlinCompilerExtensionVersion '1.5.1'
     }
@@ -60,4 +61,5 @@ dependencies {
     kapt "androidx.room:room-compiler:$room_version"
 
     testImplementation 'junit:junit:4.13.2'
+    testImplementation 'org.json:json:20231013'
 }
