@@ -5,8 +5,7 @@
 
 <p align="center">
   <a href="https://github.com/tareknahas85-star"><img src="https://img.shields.io/badge/TaNa_Lab-Open_Source-0B192C?style=for-the-badge&logo=github&logoColor=00B4D8" alt="TaNa Lab"></a>
-  <a href="https://www.youtube.com/shorts/SqNc14jRTQA"><img src="https://img.shields.io/badge/Video-%D8%B9%D8%B1%D8%A8%D9%8A-F15A24?style=for-the-badge&logo=youtube&logoColor=white" alt="فيديو بالعربي"></a>
-  <a href="https://www.youtube.com/shorts/26XgcxJHkY8"><img src="https://img.shields.io/badge/Video-English-F15A24?style=for-the-badge&logo=youtube&logoColor=white" alt="Video in English"></a>
+  <a href="https://www.youtube.com/@tanalabtech"><img src="https://img.shields.io/badge/YouTube-Channel-F15A24?style=for-the-badge&logo=youtube&logoColor=white" alt="YouTube Channel"></a>
   <a href="https://github.com/tareknahas85-star/jeebty/releases/latest"><img src="https://img.shields.io/badge/Download-Latest_Release-00B4D8?style=for-the-badge&logo=github&logoColor=white" alt="Latest Release"></a>
 </p>
 <!-- TANA-LAB-BRAND-V2-END -->
