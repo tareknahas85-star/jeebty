@@ -952,10 +952,12 @@ class JeebtyViewModel(application: Application) : AndroidViewModel(application) 
         viewModelScope.launch(Dispatchers.IO) {
             try {
                 val imported = XlsxImporter.importFromUri(getApplication(), uri)
-                if (imported.envelopes.isNotEmpty()) dao.upsertEnvelopes(imported.envelopes)
-                if (imported.transactions.isNotEmpty()) dao.upsertTransactions(imported.transactions)
-                if (imported.debts.isNotEmpty()) dao.upsertDebts(imported.debts)
-                if (imported.rules.isNotEmpty()) dao.upsertRules(imported.rules)
+                // الاسترجاع قرار اليوزر هلق، فبياخد وقت هلق مشان ما تمحيه المزامنة الجاية
+                val now = Instant.now().toString()
+                if (imported.envelopes.isNotEmpty()) dao.upsertEnvelopes(imported.envelopes.map { it.copy(updatedAt = now) })
+                if (imported.transactions.isNotEmpty()) dao.upsertTransactions(imported.transactions.map { it.copy(updatedAt = now) })
+                if (imported.debts.isNotEmpty()) dao.upsertDebts(imported.debts.map { it.copy(updatedAt = now) })
+                if (imported.rules.isNotEmpty()) dao.upsertRules(imported.rules.map { it.copy(updatedAt = now) })
                 withContext(Dispatchers.Main) { showToast("رجعت بيانات النسخة الاحتياطية") }
             } catch (_: Exception) {
                 withContext(Dispatchers.Main) { showToast("الملف مو نسخة جيبتي صالحة", true) }
