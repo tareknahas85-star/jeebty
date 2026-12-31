@@ -7,15 +7,18 @@ import org.json.JSONObject
 object SyncEngine {
 
     suspend fun sync(ctx: Context, dao: JeebtyDao): String {
-        // التنزيل أول: إذا فشل بيوقف هون وما منرفع شي
+        val local = collectLocal(ctx, dao)
+        SupabaseClient.pushRecords(ctx, local)
         val remote = SupabaseClient.pullRecords(ctx)
-        val plan = SyncMerge.plan(collectLocal(ctx, dao), remote, { it.kind + ":" + it.id }, ::changedAt)
+        val localMap = local.associateBy { it.kind + ":" + it.id }
         var applied = 0
         val env = mutableListOf<EnvelopeEntity>(); val tx = mutableListOf<TransactionEntity>()
         val debts = mutableListOf<DebtEntity>(); val rules = mutableListOf<RuleEntity>()
         val delEnv = mutableListOf<String>()
         val delDebts = mutableListOf<String>()
-        for (r in plan.toApply) {
+        for (r in remote) {
+            val mine = localMap[r.kind + ":" + r.id]
+            if (mine != null && mine.updatedAt >= r.updatedAt) continue
             val d = r.data
             if (r.kind == "envelope" && r.deleted) { delEnv += r.id; continue }
             if (r.kind == "debt" && r.deleted) { delDebts += r.id; continue }
@@ -39,14 +42,7 @@ object SyncEngine {
         if (tx.isNotEmpty()) dao.upsertTransactions(tx)
         if (debts.isNotEmpty()) dao.upsertDebts(debts)
         if (rules.isNotEmpty()) dao.upsertRules(rules)
-        SupabaseClient.pushRecords(ctx, plan.toPush)
-        return "رفع ${plan.toPush.size} · نزّل $applied"
-    }
-
-    private fun changedAt(r: SupabaseClient.Rec): Long {
-        val seed = r.kind == "envelope" && !r.deleted && SyncMerge.isUntouchedSeed(r.id, r.data.optString("name"),
-            r.data.optString("kind"), r.data.optDouble("budget", 0.0), r.data.optString("currency", "USD"), r.updatedAt)
-        return SyncMerge.millis(if (seed) SyncMerge.SEED_DATE else r.updatedAt)
+        return "رفع ${local.size} · نزّل $applied"
     }
 
     private fun tombPrefs(ctx: Context) = ctx.getSharedPreferences("jeebty_tomb", Context.MODE_PRIVATE)

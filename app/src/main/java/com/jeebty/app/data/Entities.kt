@@ -255,12 +255,12 @@ abstract class JeebtyDatabase : RoomDatabase() {
         }
 
         val DEFAULT_ENVELOPES = listOf(
-            EnvelopeEntity("rent", "إيجار", "fixed", 0.0, SyncMerge.SEED_DATE),
-            EnvelopeEntity("food", "أكل", "variable", 0.0, SyncMerge.SEED_DATE),
-            EnvelopeEntity("transport", "مواصلات", "variable", 0.0, SyncMerge.SEED_DATE),
-            EnvelopeEntity("outings", "طلعات", "variable", 0.0, SyncMerge.SEED_DATE),
-            EnvelopeEntity("saving", "توفير", "saving", 0.0, SyncMerge.SEED_DATE),
-            EnvelopeEntity("emergency", "طوارئ", "emergency", 0.0, SyncMerge.SEED_DATE)
+            EnvelopeEntity("rent", "إيجار", "fixed", 0.0, "2026-12-01T00:00:00Z"),
+            EnvelopeEntity("food", "أكل", "variable", 0.0, "2026-12-01T00:00:00Z"),
+            EnvelopeEntity("transport", "مواصلات", "variable", 0.0, "2026-12-01T00:00:00Z"),
+            EnvelopeEntity("outings", "طلعات", "variable", 0.0, "2026-12-01T00:00:00Z"),
+            EnvelopeEntity("saving", "توفير", "saving", 0.0, "2026-12-01T00:00:00Z"),
+            EnvelopeEntity("emergency", "طوارئ", "emergency", 0.0, "2026-12-01T00:00:00Z")
         )
     }
 }

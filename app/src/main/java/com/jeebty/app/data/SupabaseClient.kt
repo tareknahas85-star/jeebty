@@ -119,15 +119,13 @@ object SupabaseClient {
 
     fun pullRecords(ctx: Context): List<Rec> {
         val tk = token(ctx)
-        return SyncMerge.fetchAll(1000) { offset, limit ->
-            val (code, text) = call("GET", "/rest/v1/records?select=id,kind,data,updated_at,deleted&order=kind.asc,id.asc&limit=$limit&offset=$offset", null, tk)
-            if (code !in 200..299) throw SbException("فشل جلب البيانات: ${friendly(code, text)}")
-            val arr = JSONArray(text)
-            (0 until arr.length()).map {
-                val o = arr.getJSONObject(it)
-                Rec(o.getString("kind"), o.getString("id"), o.optJSONObject("data") ?: JSONObject(),
-                    o.optString("updated_at"), o.optBoolean("deleted"))
-            }
+        val (code, text) = call("GET", "/rest/v1/records?select=id,kind,data,updated_at,deleted&limit=10000", null, tk)
+        if (code !in 200..299) throw SbException("فشل جلب البيانات: ${friendly(code, text)}")
+        val arr = JSONArray(text)
+        return (0 until arr.length()).map {
+            val o = arr.getJSONObject(it)
+            Rec(o.getString("kind"), o.getString("id"), o.optJSONObject("data") ?: JSONObject(),
+                o.optString("updated_at"), o.optBoolean("deleted"))
         }
     }
 
